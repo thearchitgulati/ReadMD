@@ -7,6 +7,7 @@ enum Metrics {
     static let barHeight: CGFloat = 52
     static let pill: CGFloat = 36            // capsule height
     static let lead: CGFloat = 88            // space reserved for the traffic lights
+    static let leadFullScreen: CGFloat = 14  // no traffic lights in full screen
     static let gap: CGFloat = 8              // gap between capsules
     static let trailing: CGFloat = 12
     static let titleMin: CGFloat = 96
@@ -45,13 +46,14 @@ struct TopBar: View {
     let onZoomIn: () -> Void
     let onSearchNext: () -> Void
     let infoContent: () -> InfoView
+    var isFullScreen = false
 
     @FocusState private var searchFocused: Bool
 
     // MARK: layout plan
 
     private func plan(width: CGFloat) -> TopBarLayout.Plan {
-        TopBarLayout.plan(width: width, searchForced: searchOpen || !query.isEmpty)
+        TopBarLayout.plan(width: width, searchForced: searchOpen || !query.isEmpty, fullScreen: isFullScreen)
     }
 
     // MARK: body
@@ -61,7 +63,7 @@ struct TopBar: View {
             let p = plan(width: geo.size.width)
             GlassEffectContainer(spacing: Metrics.gap) {
                 HStack(spacing: Metrics.gap) {
-                    Color.clear.frame(width: Metrics.lead)
+                    Color.clear.frame(width: isFullScreen ? Metrics.leadFullScreen : Metrics.lead)
 
                     capsule(width: Metrics.sidebarW) {
                         iconButton("sidebar.left", help: "Show or hide the outline") {
@@ -276,9 +278,9 @@ enum TopBarLayout {
         var searchExpanded: Bool
     }
 
-    static func plan(width: CGFloat, searchForced forced: Bool) -> Plan {
+    static func plan(width: CGFloat, searchForced forced: Bool, fullScreen: Bool = false) -> Plan {
         let g = Metrics.gap
-        let base = Metrics.lead + Metrics.sidebarW + g + Metrics.titleMin + g + Metrics.trailing
+        let base = (fullScreen ? Metrics.leadFullScreen : Metrics.lead) + Metrics.sidebarW + g + Metrics.titleMin + g + Metrics.trailing
         let avail = width - base
         func need(_ items: [BarItem], search: CGFloat, overflow: Bool) -> CGFloat {
             items.reduce(0) { $0 + $1.width + g } + search + g + (overflow ? Metrics.pill + g : 0)
@@ -311,9 +313,11 @@ struct WindowDragArea: NSViewRepresentable {
 /// and reports the window's document title.
 struct WindowConfigurator: NSViewRepresentable {
     let onTitle: (String) -> Void
+    var onFullScreen: (Bool) -> Void = { _ in }
 
     final class V: NSView {
         var onTitle: (String) -> Void = { _ in }
+        var onFullScreen: (Bool) -> Void = { _ in }
         var observation: NSKeyValueObservation?
         var observers: [NSObjectProtocol] = []
 
@@ -330,8 +334,7 @@ struct WindowConfigurator: NSViewRepresentable {
             // SwiftUI / AppKit re-lay the title bar out on these events.
             let names: [Notification.Name] = [
                 NSWindow.didResizeNotification, NSWindow.didEndLiveResizeNotification,
-                NSWindow.didBecomeKeyNotification, NSWindow.didEnterFullScreenNotification,
-                NSWindow.didExitFullScreenNotification, NSWindow.didChangeScreenNotification,
+                NSWindow.didBecomeKeyNotification, NSWindow.didChangeScreenNotification,
             ]
             for n in names {
                 observers.append(NotificationCenter.default.addObserver(forName: n, object: w, queue: .main) {
@@ -340,12 +343,36 @@ struct WindowConfigurator: NSViewRepresentable {
                     self?.configure(w)
                 })
             }
+            // Full screen: macOS slides a separate white title pane (with the traffic lights) over the
+            // top of the window, which would cover our own bar. Hide that pane so ReadMD's bar is the
+            // only top bar; leave with View > Exit Full Screen (or ⌃⌘F).
+            let fs: [(Notification.Name, Bool)] = [
+                (NSWindow.willEnterFullScreenNotification, true), (NSWindow.didEnterFullScreenNotification, true),
+                (NSWindow.willExitFullScreenNotification, false), (NSWindow.didExitFullScreenNotification, false),
+            ]
+            for (name, entering) in fs {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: w, queue: .main) {
+                    [weak self, weak w] _ in
+                    guard let self, let w else { return }
+                    self.setTitlePaneHidden(w, entering)
+                    self.onFullScreen(entering)
+                    if !entering { self.configure(w) }
+                })
+            }
+            if w.styleMask.contains(.fullScreen) { setTitlePaneHidden(w, true); onFullScreen(true) }
             for delay in [0.2, 0.6] {
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self, weak w] in
                     guard let w else { return }
                     self?.configure(w)
                 }
             }
+        }
+
+        /// The system title pane is the traffic-light button container's own container view.
+        func setTitlePaneHidden(_ w: NSWindow, _ hidden: Bool) {
+            guard let close = w.standardWindowButton(.closeButton),
+                  let container = close.superview?.superview else { return }
+            container.isHidden = hidden
         }
 
         func configure(_ w: NSWindow) {
@@ -379,6 +406,7 @@ struct WindowConfigurator: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let v = V()
         v.onTitle = onTitle
+        v.onFullScreen = onFullScreen
         return v
     }
 

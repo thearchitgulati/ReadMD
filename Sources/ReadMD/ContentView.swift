@@ -24,6 +24,7 @@ final class ViewState: ObservableObject {
     @Published var scroll: ScrollRequest?
     @Published var showSidebar = false
     @Published var searchOpen = false
+    @Published var isFullScreen = false
     @Published var title = "Untitled"
     @Published var showInfo = false
     @Published var splitFraction: CGFloat = 0.5
@@ -78,7 +79,8 @@ struct ContentView: View {
                 onZoomReset: { state.zoom = 1 },
                 onZoomIn: { state.zoom = min(2.5, state.zoom + 0.1) },
                 onSearchNext: { advance(model, matches) },
-                infoContent: { InfoView(text: document.text) }
+                infoContent: { InfoView(text: document.text) },
+                isFullScreen: state.isFullScreen
             )
 
             HStack(spacing: 0) {
@@ -96,7 +98,7 @@ struct ContentView: View {
         }
         .frame(minWidth: 520, minHeight: 360)
         .ignoresSafeArea(.container, edges: .top)   // the custom bar owns the top edge
-        .background(WindowConfigurator { state.title = $0 })
+        .background(WindowConfigurator(onTitle: { state.title = $0 }, onFullScreen: { state.isFullScreen = $0 }))
         .onChange(of: state.query) { _, _ in
             state.current = 0
             jump(model, self.matches)
