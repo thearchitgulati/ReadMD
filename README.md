@@ -18,5 +18,5 @@ Requires Swift 6.2+ and the macOS 26 SDK (Command Line Tools are enough; Xcode i
 
 ## Sharing
 
-`dist/ReadMD-1.0.0.dmg` is ad-hoc signed, not notarized. Recipients should right-click > Open the first time
+`dist/ReadMD-1.0.1.dmg` is ad-hoc signed, not notarized. Recipients should right-click > Open the first time
 (or run `xattr -dr com.apple.quarantine /Applications/ReadMD.app`). Notarizing needs an Apple Developer ID.
