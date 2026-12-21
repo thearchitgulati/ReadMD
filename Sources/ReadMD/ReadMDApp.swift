@@ -1,6 +1,12 @@
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Like Pages, Keynote and Preview: closing an edited document asks whether to keep the changes,
+        // instead of silently saving them into the file.
+        UserDefaults.standard.set(true, forKey: "NSCloseAlwaysConfirmsChanges")
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Needed when running as a bare SwiftPM executable (no .app bundle).
         NSApp.setActivationPolicy(.regular)
