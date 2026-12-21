@@ -324,7 +324,7 @@ struct WindowConfigurator: NSViewRepresentable {
         var onTitle: (String) -> Void = { _ in }
         var onFullScreen: (Bool) -> Void = { _ in }
         var onLights: (Bool) -> Void = { _ in }
-        var mouseMonitor: Any?
+        var lightsTimer: Timer?
         var lightsShown = false
         var observation: NSKeyValueObservation?
         var observers: [NSObjectProtocol] = []
@@ -384,7 +384,7 @@ struct WindowConfigurator: NSViewRepresentable {
         /// the lights in it. Our bar slides right (see `lightsShown`) to make room, as Safari's does.
         func setTitlePaneHidden(_ w: NSWindow, _ fullScreen: Bool) {
             paneTimer?.invalidate(); paneTimer = nil
-            if let m = mouseMonitor { NSEvent.removeMonitor(m); mouseMonitor = nil }
+            lightsTimer?.invalidate(); lightsTimer = nil
             setLights(false)
             guard fullScreen else { return }
             func apply() {
@@ -415,13 +415,16 @@ struct WindowConfigurator: NSViewRepresentable {
             }
             apply()
             paneTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in apply() }
-            w.acceptsMouseMovedEvents = true
-            mouseMonitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved]) { [weak self, weak w] e in
-                guard let self, let w, e.window === w, let cv = w.contentView else { return e }
-                let fromTop = cv.bounds.height - e.locationInWindow.y
-                if fromTop <= 8 { self.setLights(true) }
-                else if fromTop > Metrics.barHeight + 12 { self.setLights(false) }
-                return e
+            // Like Safari, the lights appear when the pointer touches the top of the screen (that includes
+            // the menu bar strip above our window, which sends us no mouse events) and go away when it
+            // leaves the bar. Poll the pointer position, which needs no permission.
+            lightsTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self, weak w] _ in
+                guard let self, let w, w.isVisible else { return }
+                let below = w.frame.maxY - NSEvent.mouseLocation.y      // >0 = under the window's top edge
+                let x = NSEvent.mouseLocation.x
+                guard x >= w.frame.minX, x <= w.frame.maxX else { self.setLights(false); return }
+                if below <= 8 { self.setLights(true) }
+                else if below > Metrics.barHeight + 12 { self.setLights(false) }
             }
         }
 
