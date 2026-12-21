@@ -368,11 +368,22 @@ struct WindowConfigurator: NSViewRepresentable {
             }
         }
 
-        /// The system title pane is the traffic-light button container's own container view.
+        var paneTimer: Timer?
+
+        /// In full screen macOS moves the title bar into its own window ("NSToolbarFullScreenWindow")
+        /// and slides it over the top of ours. Keep that window invisible and click-through while
+        /// full screen so ReadMD's own bar is never covered (re-applied because AppKit animates it).
         func setTitlePaneHidden(_ w: NSWindow, _ hidden: Bool) {
-            guard let close = w.standardWindowButton(.closeButton),
-                  let container = close.superview?.superview else { return }
-            container.isHidden = hidden
+            paneTimer?.invalidate(); paneTimer = nil
+            func apply(_ hide: Bool) {
+                for win in NSApp.windows where String(describing: type(of: win)) == "NSToolbarFullScreenWindow" {
+                    win.alphaValue = hide ? 0 : 1
+                    win.ignoresMouseEvents = hide
+                }
+            }
+            apply(hidden)
+            guard hidden else { return }
+            paneTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in apply(true) }
         }
 
         func configure(_ w: NSWindow) {
