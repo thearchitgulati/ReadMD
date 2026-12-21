@@ -82,14 +82,7 @@ struct ContentView: View {
                 onSearchNext: { advance(model, matches) },
                 infoContent: { InfoView(text: document.text) },
                 isFullScreen: state.isFullScreen,
-                lightsShown: state.lightsShown,
-                onLightAction: { a in
-                    guard let w = NSApp.keyWindow else { return }
-                    switch a {
-                    case .close: w.performClose(nil)
-                    case .exitFullScreen: w.toggleFullScreen(nil)
-                    }
-                }
+                lightsShown: state.lightsShown
             )
 
             HStack(spacing: 0) {
