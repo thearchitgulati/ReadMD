@@ -25,6 +25,7 @@ final class ViewState: ObservableObject {
     @Published var showSidebar = false
     @Published var searchOpen = false
     @Published var isFullScreen = false
+    @Published var lightsShown = false
     @Published var title = "Untitled"
     @Published var showInfo = false
     @Published var splitFraction: CGFloat = 0.5
@@ -80,7 +81,15 @@ struct ContentView: View {
                 onZoomIn: { state.zoom = min(2.5, state.zoom + 0.1) },
                 onSearchNext: { advance(model, matches) },
                 infoContent: { InfoView(text: document.text) },
-                isFullScreen: state.isFullScreen
+                isFullScreen: state.isFullScreen,
+                lightsShown: state.lightsShown,
+                onLightAction: { a in
+                    guard let w = NSApp.keyWindow else { return }
+                    switch a {
+                    case .close: w.performClose(nil)
+                    case .exitFullScreen: w.toggleFullScreen(nil)
+                    }
+                }
             )
 
             HStack(spacing: 0) {
@@ -98,7 +107,7 @@ struct ContentView: View {
         }
         .frame(minWidth: 520, minHeight: 360)
         .ignoresSafeArea(.container, edges: .top)   // the custom bar owns the top edge
-        .background(WindowConfigurator(onTitle: { state.title = $0 }, onFullScreen: { state.isFullScreen = $0 }))
+        .background(WindowConfigurator(onTitle: { state.title = $0 }, onFullScreen: { state.isFullScreen = $0; if !$0 { state.lightsShown = false } }, onLights: { state.lightsShown = $0 }))
         .onChange(of: state.query) { _, _ in
             state.current = 0
             jump(model, self.matches)

@@ -7,7 +7,7 @@ enum Metrics {
     static let barHeight: CGFloat = 52
     static let pill: CGFloat = 36            // capsule height
     static let lead: CGFloat = 88            // space reserved for the traffic lights
-    static let leadFullScreen: CGFloat = 88  // lights slide in over this gap on hover
+    static let leadFullScreen: CGFloat = 14  // lights hidden in full screen
     static let gap: CGFloat = 8              // gap between capsules
     static let trailing: CGFloat = 12
     static let titleMin: CGFloat = 96
@@ -47,13 +47,15 @@ struct TopBar: View {
     let onSearchNext: () -> Void
     let infoContent: () -> InfoView
     var isFullScreen = false
+    var lightsShown = false
+    var onLightAction: (LightAction) -> Void = { _ in }
 
     @FocusState private var searchFocused: Bool
 
     // MARK: layout plan
 
     private func plan(width: CGFloat) -> TopBarLayout.Plan {
-        TopBarLayout.plan(width: width, searchForced: searchOpen || !query.isEmpty, fullScreen: isFullScreen)
+        TopBarLayout.plan(width: width, searchForced: searchOpen || !query.isEmpty, fullScreen: false)
     }
 
     // MARK: body
@@ -63,7 +65,18 @@ struct TopBar: View {
             let p = plan(width: geo.size.width)
             GlassEffectContainer(spacing: Metrics.gap) {
                 HStack(spacing: Metrics.gap) {
-                    Color.clear.frame(width: isFullScreen ? Metrics.leadFullScreen : Metrics.lead)
+                    Color.clear
+                        .frame(width: !isFullScreen ? Metrics.lead : (lightsShown ? Metrics.lead : Metrics.leadFullScreen))
+                        .overlay(alignment: .leading) {
+                            if isFullScreen {
+                                TrafficLights(onAction: onLightAction)
+                                    .padding(.leading, 6)
+                                    .opacity(lightsShown ? 1 : 0)
+                                    .allowsHitTesting(lightsShown)
+                            }
+                        }
+                        .animation(.smooth(duration: 0.25), value: lightsShown)
+                        .animation(.smooth(duration: 0.25), value: isFullScreen)
 
                     capsule(width: Metrics.sidebarW) {
                         iconButton("sidebar.left", help: "Show or hide the outline") {
@@ -271,6 +284,39 @@ struct TopBar: View {
 }
 
 /// Pure layout rules for the bar, kept separate so they can be tested.
+enum LightAction { case close, exitFullScreen }
+
+/// Stand-in for the system traffic lights while in full screen (like Safari, they appear only when the
+/// pointer reaches the top edge). Minimise is unavailable in full screen, as with the real ones.
+struct TrafficLights: View {
+    let onAction: (LightAction) -> Void
+    @StateObject private var h = Hover()
+    private var hover: Bool { h.on }
+    final class Hover: ObservableObject { @Published var on = false }
+    var body: some View {
+        HStack(spacing: 8) {
+            light(.red, glyph: "xmark") { onAction(.close) }
+            light(Color(white: 0.8), glyph: nil, enabled: false) {}
+            light(.green, glyph: "arrow.down.right.and.arrow.up.left") { onAction(.exitFullScreen) }
+        }
+        .onHover { h.on = $0 }
+    }
+    private func light(_ c: Color, glyph: String?, enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            ZStack {
+                Circle().fill(c)
+                Circle().strokeBorder(.black.opacity(0.12), lineWidth: 0.5)
+                if hover, enabled, let g = glyph {
+                    Image(systemName: g).font(.system(size: 6.5, weight: .heavy)).foregroundStyle(.black.opacity(0.55))
+                }
+            }
+            .frame(width: 14, height: 14)
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+    }
+}
+
 enum TopBarLayout {
     struct Plan: Equatable {
         var visible: [BarItem]
@@ -314,10 +360,14 @@ struct WindowDragArea: NSViewRepresentable {
 struct WindowConfigurator: NSViewRepresentable {
     let onTitle: (String) -> Void
     var onFullScreen: (Bool) -> Void = { _ in }
+    var onLights: (Bool) -> Void = { _ in }
 
     final class V: NSView {
         var onTitle: (String) -> Void = { _ in }
         var onFullScreen: (Bool) -> Void = { _ in }
+        var onLights: (Bool) -> Void = { _ in }
+        var mouseMonitor: Any?
+        var lightsShown = false
         var observation: NSKeyValueObservation?
         var observers: [NSObjectProtocol] = []
 
@@ -370,25 +420,37 @@ struct WindowConfigurator: NSViewRepresentable {
 
         var paneTimer: Timer?
 
-        /// Full screen works like Safari: the traffic lights are hidden, and slide in at the left when the
-        /// pointer reaches the top edge. macOS draws them in its own "NSToolbarFullScreenWindow" with a
-        /// white backing; strip that backing so only the lights appear, over ReadMD's own bar.
+        /// Full screen works like Safari: no traffic lights until the pointer reaches the top edge. The
+        /// system's own full-screen title pane ("NSToolbarFullScreenWindow") would slide a white strip
+        /// over our bar, so keep it invisible and click-through and draw our own lights in the bar.
         func setTitlePaneHidden(_ w: NSWindow, _ fullScreen: Bool) {
             paneTimer?.invalidate(); paneTimer = nil
-            func apply() {
+            if let m = mouseMonitor { NSEvent.removeMonitor(m); mouseMonitor = nil }
+            func apply(_ hide: Bool) {
                 for win in NSApp.windows where String(describing: type(of: win)) == "NSToolbarFullScreenWindow" {
-                    guard let root = win.contentView else { continue }
-                    func strip(_ v: NSView) {
-                        let n = String(describing: type(of: v))
-                        if n == "NSTitlebarBackgroundView" || n == "_NSTitlebarDecorationView" || n == "NSVisualEffectView" { v.isHidden = true; return }
-                        v.subviews.forEach(strip)
-                    }
-                    strip(root)
+                    win.alphaValue = hide ? 0 : 1
+                    win.ignoresMouseEvents = hide
                 }
             }
+            apply(fullScreen)
+            setLights(false)
             guard fullScreen else { return }
-            apply()
-            paneTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in apply() }
+            paneTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in apply(true) }
+            w.acceptsMouseMovedEvents = true
+            mouseMonitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .mouseExited]) { [weak self, weak w] e in
+                guard let self, let w, e.window === w, let cv = w.contentView else { return e }
+                if e.type == .mouseExited { return e }
+                let fromTop = cv.bounds.height - e.locationInWindow.y
+                if fromTop <= 8 { self.setLights(true) }
+                else if fromTop > Metrics.barHeight + 12 { self.setLights(false) }
+                return e
+            }
+        }
+
+        func setLights(_ on: Bool) {
+            guard on != lightsShown else { return }
+            lightsShown = on
+            onLights(on)
         }
 
         func configure(_ w: NSWindow) {
@@ -423,6 +485,7 @@ struct WindowConfigurator: NSViewRepresentable {
         let v = V()
         v.onTitle = onTitle
         v.onFullScreen = onFullScreen
+        v.onLights = onLights
         return v
     }
 
