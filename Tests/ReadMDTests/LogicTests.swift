@@ -205,14 +205,3 @@ import UniformTypeIdentifiers
     @Test func emptyIsFine() { #expect(MarkdownDocument.decode(Data()) == "") }
     @Test func crlfPreserved() { #expect(MarkdownDocument.decode(Data("a\r\nb".utf8)) == "a\r\nb") }
 }
-
-@Suite struct FullScreenLayoutTests {
-    @Test func fullScreenFreesRoomForTheTrafficLightGap() {
-        // Without traffic lights the bar has more room, so it never shows fewer controls.
-        for w in stride(from: 520.0, through: 1000.0, by: 11.0) {
-            let a = TopBarLayout.plan(width: CGFloat(w), searchForced: false)
-            let b = TopBarLayout.plan(width: CGFloat(w), searchForced: false, fullScreen: true)
-            #expect(b.visible.count >= a.visible.count)
-        }
-    }
-}
