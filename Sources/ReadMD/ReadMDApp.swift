@@ -24,7 +24,7 @@ struct ReadMDApp: App {
                 Button("About ReadMD") { AboutPanel.show() }
             }
         }
-        .windowStyle(.hiddenTitleBar)   // custom TopBar owns the top edge; traffic lights float over it
+        .windowToolbarStyle(.unified)
     }
 }
 

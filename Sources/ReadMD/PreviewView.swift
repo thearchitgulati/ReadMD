@@ -117,7 +117,6 @@ struct PreviewView: View {
                 .background(ScrollFinder { sync.attachPreview($0) })
                 .onPreferenceChange(BlockFramesKey.self) { sync.frames = $0 }
             }
-            .scrollEdgeEffectHidden(true, for: .top)   // no per-pane bar; the window toolbar is the only one
             .onChange(of: model.lineRanges, initial: true) { _, new in sync.blockLines = new }
             .onChange(of: scroll) { _, new in
                 guard let new else { return }

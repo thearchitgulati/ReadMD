@@ -24,8 +24,6 @@ final class ViewState: ObservableObject {
     @Published var scroll: ScrollRequest?
     @Published var showSidebar = false
     @Published var searchOpen = false
-    @Published var isFullScreen = false
-    @Published var title = "Untitled"
     @Published var showInfo = false
     @Published var splitFraction: CGFloat = 0.5
     let sync = ScrollSync()
@@ -65,40 +63,23 @@ struct ContentView: View {
         let matches = self.matches
         let words = document.text.split { $0.isWhitespace || $0.isNewline }.count
 
-        VStack(spacing: 0) {
-            TopBar(
-                title: state.title,
-                subtitle: subtitle(words: words, matches: matches.count),
-                showSidebar: $state.showSidebar,
-                query: $state.query,
-                searchOpen: $state.searchOpen,
-                mode: $state.mode,
-                showInfo: $state.showInfo,
-                documentText: document.text,
-                onZoomOut: { state.zoom = max(0.6, state.zoom - 0.1) },
-                onZoomReset: { state.zoom = 1 },
-                onZoomIn: { state.zoom = min(2.5, state.zoom + 0.1) },
-                onSearchNext: { advance(model, matches) },
-                infoContent: { InfoView(text: document.text) },
-                isFullScreen: state.isFullScreen
-            )
-
-            HStack(spacing: 0) {
-                if state.showSidebar {
-                    Sidebar(headings: model.headings) { state.requestScroll($0) }
-                        .frame(width: 230)
-                    Divider()
-                }
-                VStack(spacing: 0) {
-                    if state.isLocked { ReadOnlyBanner { withAnimation { state.setEditing(true) } } }
-                    content(model)
-                }
-                .frame(minWidth: 280)
+        HStack(spacing: 0) {
+            if state.showSidebar {
+                Sidebar(headings: model.headings) { state.requestScroll($0) }
+                    .frame(width: 230)
+                Divider()
             }
+            VStack(spacing: 0) {
+                if state.isLocked { ReadOnlyBanner { withAnimation { state.setEditing(true) } } }
+                content(model)
+            }
+            .frame(minWidth: 280)
         }
         .frame(minWidth: 520, minHeight: 360)
-        .ignoresSafeArea(.container, edges: .top)   // the custom bar owns the top edge
-        .background(WindowConfigurator(onTitle: { state.title = $0 }, onFullScreen: { state.isFullScreen = $0 }))
+        .navigationSubtitle(subtitle(words: words, matches: matches.count))
+        .toolbar { ReaderToolbar(state: state, documentText: document.text) }
+        .searchable(text: $state.query, isPresented: $state.searchOpen, placement: .toolbar, prompt: "Search")
+        .onSubmit(of: .search) { advance(model, matches) }
         .onChange(of: state.query) { _, _ in
             state.current = 0
             jump(model, self.matches)
@@ -130,6 +111,7 @@ struct ContentView: View {
 
     private var editor: some View {
         EditorView(text: $document.text, zoom: state.zoom, query: state.query, current: state.current, isEditable: !state.isLocked, sync: state.sync)
+            .ignoresSafeArea(.container, edges: .top)   // scrolls under the toolbar, like the preview
     }
 
     private func preview(_ model: DocModel) -> some View {

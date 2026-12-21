@@ -145,50 +145,6 @@ import UniformTypeIdentifiers
 
 // MARK: - Top bar layout
 
-@Suite struct LayoutPlanTests {
-    @Test func wideShowsEverythingWithSearchField() {
-        let p = TopBarLayout.plan(width: 1200, searchForced: false)
-        #expect(p.visible == BarItem.allCases && p.hidden.isEmpty && p.searchExpanded)
-    }
-    @Test func mediumCollapsesSearchFirst() {
-        let p = TopBarLayout.plan(width: 650, searchForced: false)
-        #expect(p.visible == BarItem.allCases && !p.searchExpanded)
-    }
-    @Test func narrowOverflowsFromTheRight() {
-        let p = TopBarLayout.plan(width: 520, searchForced: false)
-        #expect(!p.hidden.isEmpty)
-        #expect(p.visible == Array(BarItem.allCases.prefix(p.visible.count)))   // prefix kept
-        #expect(!p.searchExpanded)
-    }
-    @Test func itemsNeverDisappearOrDuplicate() {
-        for w in stride(from: 300.0, through: 1600.0, by: 7.0) {
-            for forced in [false, true] {
-                let p = TopBarLayout.plan(width: CGFloat(w), searchForced: forced)
-                #expect((p.visible + p.hidden).sorted { "\($0)" < "\($1)" } == BarItem.allCases.sorted { "\($0)" < "\($1)" })
-            }
-        }
-    }
-    @Test func monotonicAsWindowShrinks() {
-        var lastVisible = Int.max
-        for w in stride(from: 1600.0, through: 400.0, by: -5.0) {
-            let n = TopBarLayout.plan(width: CGFloat(w), searchForced: false).visible.count
-            #expect(n <= lastVisible)
-            lastVisible = n
-        }
-    }
-    @Test func forcedSearchKeepsFieldOpen() {
-        #expect(TopBarLayout.plan(width: 560, searchForced: true).searchExpanded)
-    }
-    @Test func contentFitsAtMinimumWindowWidth() {
-        // At the 520pt minimum the bar must still reserve room for the title.
-        let p = TopBarLayout.plan(width: 520, searchForced: true)
-        let g = Metrics.gap
-        let used = Metrics.lead + Metrics.sidebarW + g + Metrics.titleMin + g + Metrics.trailing
-            + p.visible.reduce(0) { $0 + $1.width + g } + Metrics.searchWide + g
-            + (p.hidden.isEmpty ? 0 : Metrics.pill + g)
-        #expect(used <= 520)
-    }
-}
 
 @Suite struct DecodeTests {
     @Test func utf8() { #expect(MarkdownDocument.decode(Data("héllo".utf8)) == "héllo") }
@@ -206,12 +162,3 @@ import UniformTypeIdentifiers
     @Test func crlfPreserved() { #expect(MarkdownDocument.decode(Data("a\r\nb".utf8)) == "a\r\nb") }
 }
 
-@Suite struct FullScreenLayoutTests {
-    @Test func fullScreenNeverShowsFewerControls() {
-        for w in stride(from: 520.0, through: 1000.0, by: 11.0) {
-            let a = TopBarLayout.plan(width: CGFloat(w), searchForced: false)
-            let b = TopBarLayout.plan(width: CGFloat(w), searchForced: false, fullScreen: true)
-            #expect(b.visible.count >= a.visible.count)
-        }
-    }
-}
