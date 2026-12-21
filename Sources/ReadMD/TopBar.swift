@@ -7,7 +7,7 @@ enum Metrics {
     static let barHeight: CGFloat = 52
     static let pill: CGFloat = 36            // capsule height
     static let lead: CGFloat = 88            // space reserved for the traffic lights
-    static let leadFullScreen: CGFloat = 14  // no traffic lights in full screen
+    static let leadFullScreen: CGFloat = 88  // lights slide in over this gap on hover
     static let gap: CGFloat = 8              // gap between capsules
     static let trailing: CGFloat = 12
     static let titleMin: CGFloat = 96
@@ -370,20 +370,25 @@ struct WindowConfigurator: NSViewRepresentable {
 
         var paneTimer: Timer?
 
-        /// In full screen macOS moves the title bar into its own window ("NSToolbarFullScreenWindow")
-        /// and slides it over the top of ours. Keep that window invisible and click-through while
-        /// full screen so ReadMD's own bar is never covered (re-applied because AppKit animates it).
-        func setTitlePaneHidden(_ w: NSWindow, _ hidden: Bool) {
+        /// Full screen works like Safari: the traffic lights are hidden, and slide in at the left when the
+        /// pointer reaches the top edge. macOS draws them in its own "NSToolbarFullScreenWindow" with a
+        /// white backing; strip that backing so only the lights appear, over ReadMD's own bar.
+        func setTitlePaneHidden(_ w: NSWindow, _ fullScreen: Bool) {
             paneTimer?.invalidate(); paneTimer = nil
-            func apply(_ hide: Bool) {
+            func apply() {
                 for win in NSApp.windows where String(describing: type(of: win)) == "NSToolbarFullScreenWindow" {
-                    win.alphaValue = hide ? 0 : 1
-                    win.ignoresMouseEvents = hide
+                    guard let root = win.contentView else { continue }
+                    func strip(_ v: NSView) {
+                        let n = String(describing: type(of: v))
+                        if n == "NSTitlebarBackgroundView" || n == "_NSTitlebarDecorationView" || n == "NSVisualEffectView" { v.isHidden = true; return }
+                        v.subviews.forEach(strip)
+                    }
+                    strip(root)
                 }
             }
-            apply(hidden)
-            guard hidden else { return }
-            paneTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in apply(true) }
+            guard fullScreen else { return }
+            apply()
+            paneTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in apply() }
         }
 
         func configure(_ w: NSWindow) {
