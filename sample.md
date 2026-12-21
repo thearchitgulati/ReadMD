@@ -7,11 +7,11 @@ Help first-time investors understand their investments and make their next inves
 
 ## Problem Definition
 
-First-time salaried investors often return to the app to check their *investment performance* or explore other investments, but many do not invest again within `30 days`.
+First-time often return to the app to check their *investment performance* or explore other investments, but many do not invest again within `30 days`.
 
 ## Goals
 
-| Priority | Metric | Why it matters |
+| Priority | Metric | Why ithhhhh hhh |
 |---|---|---|
 | Primary | Percentage of first-time investors completing a second investment | Measures repeat investment |
 | Secondary | Retention at day 30 | Signals engagement |
@@ -24,3 +24,10 @@ First-time salaried investors often return to the app to check their *investment
 ```
 let x = 1
 ```
+
+
+
+
+
+
+
