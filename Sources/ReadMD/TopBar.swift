@@ -7,7 +7,7 @@ enum Metrics {
     static let barHeight: CGFloat = 52
     static let pill: CGFloat = 36            // capsule height
     static let lead: CGFloat = 88            // space reserved for the traffic lights
-    static let leadFullScreen: CGFloat = 14  // lights hidden in full screen
+    static let leadFullScreen: CGFloat = 14  // no traffic lights in full screen
     static let gap: CGFloat = 8              // gap between capsules
     static let trailing: CGFloat = 12
     static let titleMin: CGFloat = 96
@@ -47,14 +47,13 @@ struct TopBar: View {
     let onSearchNext: () -> Void
     let infoContent: () -> InfoView
     var isFullScreen = false
-    var lightsShown = false
 
     @FocusState private var searchFocused: Bool
 
     // MARK: layout plan
 
     private func plan(width: CGFloat) -> TopBarLayout.Plan {
-        TopBarLayout.plan(width: width, searchForced: searchOpen || !query.isEmpty, fullScreen: false)
+        TopBarLayout.plan(width: width, searchForced: searchOpen || !query.isEmpty, fullScreen: isFullScreen)
     }
 
     // MARK: body
@@ -64,10 +63,7 @@ struct TopBar: View {
             let p = plan(width: geo.size.width)
             GlassEffectContainer(spacing: Metrics.gap) {
                 HStack(spacing: Metrics.gap) {
-                    Color.clear
-                        .frame(width: !isFullScreen ? Metrics.lead : (lightsShown ? Metrics.lead : Metrics.leadFullScreen))
-                        .animation(.smooth(duration: 0.25), value: lightsShown)
-                        .animation(.smooth(duration: 0.25), value: isFullScreen)
+                    Color.clear.frame(width: isFullScreen ? Metrics.leadFullScreen : Metrics.lead)
 
                     capsule(width: Metrics.sidebarW) {
                         iconButton("sidebar.left", help: "Show or hide the outline") {
@@ -318,14 +314,10 @@ struct WindowDragArea: NSViewRepresentable {
 struct WindowConfigurator: NSViewRepresentable {
     let onTitle: (String) -> Void
     var onFullScreen: (Bool) -> Void = { _ in }
-    var onLights: (Bool) -> Void = { _ in }
 
     final class V: NSView {
         var onTitle: (String) -> Void = { _ in }
         var onFullScreen: (Bool) -> Void = { _ in }
-        var onLights: (Bool) -> Void = { _ in }
-        var lightsTimer: Timer?
-        var lightsShown = false
         var observation: NSKeyValueObservation?
         var observers: [NSObjectProtocol] = []
 
@@ -378,60 +370,20 @@ struct WindowConfigurator: NSViewRepresentable {
 
         var paneTimer: Timer?
 
-        /// Full screen like Safari: the real system traffic lights stay hidden until the pointer reaches
-        /// the top edge. macOS draws them in its own "NSToolbarFullScreenWindow" with a white backing,
-        /// which would cover our bar, so strip the backing, make that pane as tall as our bar and centre
-        /// the lights in it. Our bar slides right (see `lightsShown`) to make room, as Safari's does.
-        func setTitlePaneHidden(_ w: NSWindow, _ fullScreen: Bool) {
+        /// In full screen macOS moves the title bar into its own window ("NSToolbarFullScreenWindow")
+        /// and slides it over the top of ours. Keep that window invisible and click-through while
+        /// full screen so ReadMD's own bar is never covered (re-applied because AppKit animates it).
+        func setTitlePaneHidden(_ w: NSWindow, _ hidden: Bool) {
             paneTimer?.invalidate(); paneTimer = nil
-            lightsTimer?.invalidate(); lightsTimer = nil
-            setLights(false)
-            guard fullScreen else { return }
-            func apply() {
+            func apply(_ hide: Bool) {
                 for win in NSApp.windows where String(describing: type(of: win)) == "NSToolbarFullScreenWindow" {
-                    guard let root = win.contentView else { continue }
-                    let h = Metrics.barHeight
-                    if abs(win.frame.height - h) > 0.5 {
-                        var f = win.frame; let top = f.maxY; f.size.height = h; f.origin.y = top - h
-                        win.setFrame(f, display: false)
-                    }
-                    func walk(_ v: NSView) {
-                        let n = String(describing: type(of: v))
-                        if n == "NSTitlebarBackgroundView" || n == "_NSTitlebarDecorationView" || n == "NSVisualEffectView" { v.isHidden = true; return }
-                        if n == "NSTitlebarContainerView" || n == "NSTitlebarView" {
-                            if abs(v.frame.height - h) > 0.5 { v.frame.size.height = h; if n == "NSTitlebarContainerView" { v.frame.origin.y = -h } }
-                        }
-                        if n.hasPrefix("_NSTheme") && n.hasSuffix("Widget") {
-                            let y = (h - v.frame.height) / 2
-                            // same spacing as the windowed lights: 19, 39, 59 (close, minimise, zoom)
-                            let x: CGFloat = n.contains("Close") ? 19 : (n.contains("Zoom") ? 59 : 39)
-                            if abs(v.frame.origin.y - y) > 0.5 || abs(v.frame.origin.x - x) > 0.5 { v.frame.origin = CGPoint(x: x, y: y) }
-                            return
-                        }
-                        v.subviews.forEach(walk)
-                    }
-                    walk(root)
+                    win.alphaValue = hide ? 0 : 1
+                    win.ignoresMouseEvents = hide
                 }
             }
-            apply()
-            paneTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in apply() }
-            // Like Safari, the lights appear when the pointer touches the top of the screen (that includes
-            // the menu bar strip above our window, which sends us no mouse events) and go away when it
-            // leaves the bar. Poll the pointer position, which needs no permission.
-            lightsTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self, weak w] _ in
-                guard let self, let w, w.isVisible else { return }
-                let below = w.frame.maxY - NSEvent.mouseLocation.y      // >0 = under the window's top edge
-                let x = NSEvent.mouseLocation.x
-                guard x >= w.frame.minX, x <= w.frame.maxX else { self.setLights(false); return }
-                if below <= 8 { self.setLights(true) }
-                else if below > Metrics.barHeight + 12 { self.setLights(false) }
-            }
-        }
-
-        func setLights(_ on: Bool) {
-            guard on != lightsShown else { return }
-            lightsShown = on
-            onLights(on)
+            apply(hidden)
+            guard hidden else { return }
+            paneTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in apply(true) }
         }
 
         func configure(_ w: NSWindow) {
@@ -466,7 +418,6 @@ struct WindowConfigurator: NSViewRepresentable {
         let v = V()
         v.onTitle = onTitle
         v.onFullScreen = onFullScreen
-        v.onLights = onLights
         return v
     }
 
