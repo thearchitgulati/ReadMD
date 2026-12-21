@@ -6,6 +6,7 @@ import AppKit
 enum Metrics {
     static let barHeight: CGFloat = 52
     static let pill: CGFloat = 36            // capsule height
+    static let leadFullScreen: CGFloat = 14  // no traffic lights in full screen
     static let lead: CGFloat = 88            // space reserved for the traffic lights
     static let gap: CGFloat = 8              // gap between capsules
     static let trailing: CGFloat = 12
@@ -45,13 +46,14 @@ struct TopBar: View {
     let onZoomIn: () -> Void
     let onSearchNext: () -> Void
     let infoContent: () -> InfoView
+    var isFullScreen = false
 
     @FocusState private var searchFocused: Bool
 
     // MARK: layout plan
 
     private func plan(width: CGFloat) -> TopBarLayout.Plan {
-        TopBarLayout.plan(width: width, searchForced: searchOpen || !query.isEmpty)
+        TopBarLayout.plan(width: width, searchForced: searchOpen || !query.isEmpty, fullScreen: isFullScreen)
     }
 
     // MARK: body
@@ -61,7 +63,8 @@ struct TopBar: View {
             let p = plan(width: geo.size.width)
             GlassEffectContainer(spacing: Metrics.gap) {
                 HStack(spacing: Metrics.gap) {
-                    Color.clear.frame(width: Metrics.lead)
+                    Color.clear.frame(width: isFullScreen ? Metrics.leadFullScreen : Metrics.lead)
+                        .animation(.smooth(duration: 0.25), value: isFullScreen)
 
                     capsule(width: Metrics.sidebarW) {
                         iconButton("sidebar.left", help: "Show or hide the outline") {
@@ -276,9 +279,9 @@ enum TopBarLayout {
         var searchExpanded: Bool
     }
 
-    static func plan(width: CGFloat, searchForced forced: Bool) -> Plan {
+    static func plan(width: CGFloat, searchForced forced: Bool, fullScreen: Bool = false) -> Plan {
         let g = Metrics.gap
-        let base = Metrics.lead + Metrics.sidebarW + g + Metrics.titleMin + g + Metrics.trailing
+        let base = (fullScreen ? Metrics.leadFullScreen : Metrics.lead) + Metrics.sidebarW + g + Metrics.titleMin + g + Metrics.trailing
         let avail = width - base
         func need(_ items: [BarItem], search: CGFloat, overflow: Bool) -> CGFloat {
             items.reduce(0) { $0 + $1.width + g } + search + g + (overflow ? Metrics.pill + g : 0)
@@ -311,9 +314,11 @@ struct WindowDragArea: NSViewRepresentable {
 /// and reports the window's document title.
 struct WindowConfigurator: NSViewRepresentable {
     let onTitle: (String) -> Void
+    var onFullScreen: (Bool) -> Void = { _ in }
 
     final class V: NSView {
         var onTitle: (String) -> Void = { _ in }
+        var onFullScreen: (Bool) -> Void = { _ in }
         var observation: NSKeyValueObservation?
         var observers: [NSObjectProtocol] = []
 
@@ -340,6 +345,14 @@ struct WindowConfigurator: NSViewRepresentable {
                     self?.configure(w)
                 })
             }
+            // No traffic lights to leave room for while in full screen (macOS shows them in its own
+            // strip on hover), so the bar uses that space.
+            for (name, on) in [(NSWindow.willEnterFullScreenNotification, true), (NSWindow.didExitFullScreenNotification, false)] {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: w, queue: .main) {
+                    [weak self] _ in self?.onFullScreen(on)
+                })
+            }
+            if w.styleMask.contains(.fullScreen) { onFullScreen(true) }
             for delay in [0.2, 0.6] {
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self, weak w] in
                     guard let w else { return }
@@ -379,6 +392,7 @@ struct WindowConfigurator: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let v = V()
         v.onTitle = onTitle
+        v.onFullScreen = onFullScreen
         return v
     }
 
