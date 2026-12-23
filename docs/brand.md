@@ -51,7 +51,28 @@ Taken from the icon: its blues, its paper whites, and a navy deep enough for tex
 | `butter` | `#FFF6CF` | One warm band per page | 15.0:1 under ink text |
 | `white` | `#FFFFFF` | Page and cards | |
 
-Balance: mostly white and ice, ink for structure, blue for action, yellow sparingly. The site is light only and sets its own backgrounds, so it looks the same when the OS is in dark mode.
+Balance: mostly white and ice, ink for structure, blue for action, yellow sparingly.
+
+### Dark palette
+
+The site follows the visitor's system or browser setting (`prefers-color-scheme`). There is no toggle. Dark is built from the same navy and blues, not an inversion of the light page.
+
+| Role | Light | Dark | Dark contrast |
+|---|---|---|---|
+| Page | `#FFFFFF` | `#0A1426` | Background only |
+| Band (ice) | `#E8F2FF` | `#10203F` | Background only |
+| Surface (cards, chips, keys) | `#FFFFFF` | `#172846` | Background only |
+| Headlines (ink) | `#081F45` | `#EEF4FF` | 13.3:1 on surface |
+| Body text | `#3D4C66` | `#BAC8E0` | 8.7:1 on surface |
+| Links, accent word, focus | `#0A62DC` | `#66B2FF` | 6.6:1 on surface |
+| Link hover | `#084AA8` | `#A8D3FF` | 9.4:1 on surface |
+| Outline | `#081F45` | `#46608F` | Decorative |
+| Warm band (butter) | `#FFF6CF` | `#2B2614` | 8.9:1 under body text |
+| Dark banner | `#081F45` | `#122A57` | 10.9:1 under `#D6E4FB` |
+
+- Filled buttons stay `#0A62DC` with white text in both schemes.
+- Screenshots swap to the dark-appearance captures (`*-dark.png`, same size as the light ones) with `<picture>`.
+- The app icon keeps its own white plate. The GitHub mark takes the ink colour.
 
 ## Type
 
@@ -67,7 +88,7 @@ System fonts only; nothing is downloaded.
 - **Ink blot.** One soft, irregular blob in a sky-to-blue gradient sits behind the product visual. One per view.
 - **Syntax tags.** Small tilted chips showing real Markdown (`# Heading`, `**bold**`, `> quote`), with an ink outline and a hard offset shadow. Decorative, hidden on small screens.
 - **Rounded paper.** Cards use a 1.5 px ink outline and 22 px corners; bands use 32 px; buttons are pills.
-- **Product visuals** are real screenshots of the app showing a demo document (`docs/assets/shots/`, 1800 px wide, transparent shadow margin). Don't edit the PNGs or mock up the interface.
+- **Product visuals** are real screenshots of the app showing a demo document (`docs/assets/shots/`, 1800 px wide, transparent shadow margin, each with a `-dark` twin). Don't edit the PNGs or mock up the interface.
 - On narrow screens, crop with CSS to a readable detail instead of shrinking the whole window. Lazy-load images below the fold and give each meaningful alt text.
 - Caption honestly, for example "ReadMD with a demo document."
 

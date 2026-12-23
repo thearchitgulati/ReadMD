@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1426" media="(prefers-color-scheme: dark)">
 <title>ReadMD: a free Markdown reader and editor for Mac</title>
 <meta name="description" content="ReadMD is a free, open-source Mac app for Markdown. Files open read-only, so you can’t change one by accident. For Apple Silicon and macOS 26 or newer.">
 <meta property="og:type" content="website">
@@ -13,21 +14,40 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
 :root{
-  color-scheme:light;
+  color-scheme:light dark;
   --ink:#081f45; --body:#3d4c66; --blue:#0a62dc; --blue-deep:#084aa8; --sky:#66b2ff;
   --ice:#e8f2ff; --paper:#f7f7f9; --plate:#eaeaef; --mark:#ffe27a; --butter:#fff6cf; --white:#fff;
   --line:#081f45; --hair:#d9dde6;
+  --page:#fff; --surface:#fff; --link:#0a62dc; --link-hover:#084aa8; --focus:#0a62dc;
+  --chip:#e8f2ff; --chip-fg:#084aa8; --ghost-hover:#e8f2ff; --pill-line:#b9d3f5; --dash:#8fa0bd;
+  --token-line:#081f45; --token-shadow:#081f45; --blob-a:#8cc6ff; --blob-b:#0a6cf0;
+  --caption:rgba(255,255,255,.92); --win-line:#c8ccd6; --win-shadow:rgba(8,31,69,.5); --shot-bg:#fff;
+  --num-bg:#081f45; --num-fg:#fff; --code-bg:#081f45; --invert-bg:#fff; --invert-fg:#081f45;
+  --key-bg:#fff; --key-line:#081f45; --banner-bg:#081f45;
   --display:"Avenir Next Condensed","SF Pro Display",-apple-system,"Roboto Condensed","Arial Narrow",sans-serif;
   --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
+/* dark: follows the browser or system setting only */
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#eef4ff; --body:#bac8e0; --ice:#10203f; --butter:#2b2614;
+    --line:#46608f; --hair:#2a3c60;
+    --page:#0a1426; --surface:#172846; --link:#66b2ff; --link-hover:#a8d3ff; --focus:#66b2ff;
+    --chip:#1d3660; --chip-fg:#b5d8ff; --ghost-hover:#1d3660; --pill-line:#38558a; --dash:#5a74a3;
+    --token-line:#8fb4ee; --token-shadow:#0a62dc; --blob-a:#2766b4; --blob-b:#0a3f91;
+    --caption:rgba(23,40,70,.94); --win-line:#46608f; --win-shadow:rgba(0,0,0,.7); --shot-bg:#1e1e1e;
+    --num-bg:#e8f2ff; --num-fg:#081f45; --code-bg:#050c1a; --invert-bg:#e8f2ff; --invert-fg:#081f45;
+    --key-bg:#0d1a33; --key-line:#8fa9d6; --banner-bg:#122a57;
+  }
+}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--white);color:var(--body);font:400 1.0625rem/1.6 var(--text)}
+body{margin:0;background:var(--page);color:var(--body);font:400 1.0625rem/1.6 var(--text)}
 img,svg{max-width:100%}
-a{color:var(--blue)}
-a:hover{color:var(--blue-deep)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+a{color:var(--link)}
+a:hover{color:var(--link-hover)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
 h1,h2,h3{font-family:var(--display);font-stretch:condensed;font-weight:800;color:var(--ink);text-transform:uppercase;margin:0;line-height:.95;text-wrap:balance}
 h2{font-size:clamp(2.4rem,6vw,4rem)}
 h3{font-size:1.75rem;line-height:1}
@@ -35,8 +55,8 @@ p{margin:0}
 .wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
 /* enlarge the hit area of links inside running text without moving the text */
 p a:not(.btn){padding-block:.85rem}
-.skip{position:absolute;left:1rem;top:-4rem;background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:8px;z-index:20}
-.skip:focus{top:1rem;color:#fff}
+.skip{position:absolute;left:1rem;top:-4rem;background:var(--num-bg);color:var(--num-fg);padding:.6rem 1rem;border-radius:8px;z-index:20}
+.skip:focus{top:1rem;color:var(--num-fg)}
 
 /* header and footer */
 .bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1.6rem;padding-block:.9rem}
@@ -46,19 +66,22 @@ p a:not(.btn){padding-block:.85rem}
 .links{display:flex;align-items:center;gap:1.6rem;margin-left:auto;font-size:.95rem}
 .links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--ink);text-decoration:none}
 .links a:hover{text-decoration:underline}
+.actions{display:flex;align-items:center;gap:.5rem}
+.gh{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--ink)}
+.gh:hover{color:var(--ink);background:var(--ghost-hover)}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:48px;padding:.7rem 1.4rem;border-radius:999px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;text-decoration:none;line-height:1.2}
 .btn:hover{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
-.btn.ghost:hover{background:var(--ice);color:var(--ink)}
+.btn.ghost:hover{background:var(--ghost-hover);color:var(--ink)}
 .btn.small{min-height:44px;padding:.45rem 1.1rem;font-size:.95rem}
 
 /* hero */
-.hero{border:1.5px solid var(--line);border-radius:28px;overflow:hidden;text-align:center;padding:clamp(2.5rem,6vw,4.5rem) clamp(.85rem,3vw,2rem) 0;background:var(--white)}
-.eyebrow{display:inline-block;font:600 .9rem/1.4 var(--mono);color:var(--blue-deep);background:var(--ice);border-radius:999px;padding:.35rem .9rem;margin-bottom:1.25rem}
+.hero{border:1.5px solid var(--line);border-radius:28px;overflow:hidden;text-align:center;padding:clamp(2.5rem,6vw,4.5rem) clamp(.85rem,3vw,2rem) 0;background:var(--page)}
+.eyebrow{display:inline-block;font:600 .9rem/1.4 var(--mono);color:var(--chip-fg);background:var(--chip);border-radius:999px;padding:.35rem .9rem;margin-bottom:1.25rem}
 h1{font-size:clamp(2.6rem,12.5vw,8.25rem);line-height:.9}
 h1 span{display:block}
-h1 em{font-style:normal;color:var(--blue)}
+h1 em{font-style:normal;color:var(--link)}
 .lede{max-width:36rem;margin:1.4rem auto 0;font-size:1.15rem}
 .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-top:1.75rem}
 .reqs{margin-top:1rem;font-size:.9rem}
@@ -66,7 +89,7 @@ h1 em{font-style:normal;color:var(--blue)}
 
 .stage{position:relative;margin-top:2.75rem;padding:clamp(2rem,5vw,4rem) 0 clamp(2rem,4vw,3rem)}
 .blob{position:absolute;left:50%;top:0;width:min(940px,108%);height:100%;transform:translateX(-50%);pointer-events:none}
-.token{position:absolute;font:600 .95rem/1 var(--mono);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:.65rem .8rem;box-shadow:4px 4px 0 var(--ink);z-index:2;white-space:nowrap}
+.token{position:absolute;font:600 .95rem/1 var(--mono);color:var(--ink);background:var(--surface);border:1.5px solid var(--token-line);border-radius:12px;padding:.65rem .8rem;box-shadow:4px 4px 0 var(--token-shadow);z-index:2;white-space:nowrap}
 .t1{left:1%;top:14%;transform:rotate(-7deg)}
 .t2{left:2%;bottom:20%;transform:rotate(5deg)}
 .t3{right:1%;top:26%;transform:rotate(6deg)}
@@ -74,6 +97,7 @@ h1 em{font-style:normal;color:var(--blue)}
 
 /* screenshots: real captures, 1800x1242 with a transparent shadow margin.
    A .crop shows the region --x --y --w --h (in image pixels) at a readable size. */
+picture{display:contents}
 figure{margin:0;position:relative;z-index:1}
 .win{width:min(880px,100% - 11rem);margin-inline:auto}
 .win .crop{--x:0;--y:0;--w:1800;--h:1242}
@@ -81,7 +105,7 @@ figure{margin:0;position:relative;z-index:1}
 .crop img{position:absolute;display:block;max-width:none;height:auto;width:calc(180000% / var(--w));left:calc(var(--x) * -100% / var(--w));top:calc(var(--y) * -100% / var(--h))}
 .full{display:block;width:100%;height:auto}
 figcaption{font-size:.85rem;margin-top:.6rem;text-align:center;color:var(--ink)}
-figcaption span{display:inline-block;background:rgba(255,255,255,.92);border-radius:999px;padding:.25rem .8rem}
+figcaption span{display:inline-block;background:var(--caption);border-radius:999px;padding:.25rem .8rem}
 
 /* sections */
 section{scroll-margin-top:1rem}
@@ -94,52 +118,52 @@ section{scroll-margin-top:1rem}
 .banner{margin-top:1.5rem}
 
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
-.card{display:flex;flex-direction:column;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:1.5rem 1.4rem 0;overflow:hidden}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:1.5rem 1.4rem 0;overflow:hidden}
 .card h3{margin-bottom:.65rem}
 .card>p{font-size:1rem}
 .demo{margin-top:auto;padding-top:1.4rem}
-.demo .crop{--w:590;--h:420;border:1px solid var(--hair);border-bottom:0;border-radius:12px 12px 0 0;background:#fff}
+.demo .crop{--w:590;--h:420;border:1px solid var(--hair);border-bottom:0;border-radius:12px 12px 0 0;background:var(--shot-bg)}
 .demo .crop.find{--x:1069;--y:56;--w:660;--h:470}
 .card.wide{grid-column:1/-1;padding-bottom:.5rem;text-align:center}
 .card.wide>p{max-width:36rem;margin-inline:auto}
 .card.wide .demo{padding-top:.75rem}
 .pair{display:none}
-mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+mark{background:var(--mark);color:#081f45;border-radius:3px;padding:0 2px}
 .extras{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:1.75rem 0 0;padding:0}
-.extras li{background:#fff;border:1px solid #b9d3f5;color:var(--ink);border-radius:999px;padding:.4rem 1rem;font-size:.95rem}
+.extras li{background:var(--surface);border:1px solid var(--pill-line);color:var(--ink);border-radius:999px;padding:.4rem 1rem;font-size:.95rem}
 
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;text-align:center}
 .steps li{position:relative}
-.steps li+li::before{content:"";position:absolute;top:35px;right:calc(50% + 56px);width:calc(100% - 88px);border-top:2px dashed #8fa0bd}
-.num{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 1.1rem;border-radius:22px;background:var(--ink);color:#fff;font:800 1.8rem/1 var(--display);font-stretch:condensed;transform:rotate(-6deg)}
-.steps li:nth-child(2) .num{transform:rotate(4deg);background:var(--blue)}
+.steps li+li::before{content:"";position:absolute;top:35px;right:calc(50% + 56px);width:calc(100% - 88px);border-top:2px dashed var(--dash)}
+.num{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 1.1rem;border-radius:22px;background:var(--num-bg);color:var(--num-fg);font:800 1.8rem/1 var(--display);font-stretch:condensed;transform:rotate(-6deg)}
+.steps li:nth-child(2) .num{transform:rotate(4deg);background:var(--blue);color:#fff}
 .steps li:nth-child(3) .num{transform:rotate(-3deg)}
 .steps h3{margin-bottom:.6rem}
 .steps p{max-width:19rem;margin-inline:auto;font-size:1rem}
 
 .first{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
-.panel{display:flex;flex-direction:column;min-width:0;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:clamp(1.1rem,3vw,2rem)}
+.panel{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:clamp(1.1rem,3vw,2rem)}
 .panel h3{margin-bottom:1rem}
 .panel p strong,.panel li strong{color:var(--ink)}
 .howto{flex:1;display:flex;flex-direction:column;list-style:none;counter-reset:step;margin:0;padding:0}
 .howto li{flex:1;counter-increment:step;display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.8rem;align-items:center;padding-block:.65rem;border-top:1px solid var(--hair)}
 .howto li:last-child{padding-bottom:0}
-.howto li::before{content:counter(step);display:grid;place-items:center;width:2rem;height:2rem;border-radius:10px;background:var(--ice);color:var(--blue-deep);font-weight:700}
-.cmd{margin-top:auto;background:var(--ink);color:#fff;border-radius:14px;padding:1rem}
+.howto li::before{content:counter(step);display:grid;place-items:center;width:2rem;height:2rem;border-radius:10px;background:var(--chip);color:var(--chip-fg);font-weight:700}
+.cmd{margin-top:auto;background:var(--code-bg);color:#fff;border-radius:14px;padding:1rem}
 .panel .cmd-intro{margin-bottom:1rem}
 .cmd code{display:block;font:.85rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.copy{margin-top:.75rem;font:600 .85rem var(--text);background:#fff;color:var(--ink);border:0;border-radius:999px;min-height:44px;padding:.35rem 1.2rem;cursor:pointer}
+.copy{margin-top:.75rem;font:600 .85rem var(--text);background:var(--invert-bg);color:var(--invert-fg);border:0;border-radius:999px;min-height:44px;padding:.35rem 1.2rem;cursor:pointer}
 .note{grid-column:1/-1;flex-direction:row;align-items:center;gap:1.5rem}
 .note h3{margin:0;flex:none}
 
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:0;padding:0;list-style:none}
-.keys li{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:.85rem 1rem;color:var(--ink)}
+.keys li{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:.85rem 1rem;color:var(--ink)}
 .keys li span:last-child{display:flex;gap:.3rem;flex:none}
-kbd{font:600 .95rem/1 var(--text);min-width:2rem;text-align:center;background:#fff;border:1.5px solid var(--ink);border-bottom-width:4px;border-radius:8px;padding:.45rem .5rem}
-.open{margin-top:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.25rem;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:clamp(1.25rem,3vw,2rem)}
+kbd{font:600 .95rem/1 var(--text);min-width:2rem;text-align:center;background:var(--key-bg);border:1.5px solid var(--key-line);border-bottom-width:4px;border-radius:8px;padding:.45rem .5rem}
+.open{margin-top:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.25rem;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:clamp(1.25rem,3vw,2rem)}
 .open p{max-width:36rem;margin-top:.6rem}
 
-.banner{position:relative;overflow:hidden;background:var(--ink);color:#d6e4fb;border-radius:28px;padding:clamp(2rem,5vw,3.5rem);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:1.5rem}
+.banner{position:relative;overflow:hidden;background:var(--banner-bg);color:#d6e4fb;border-radius:28px;padding:clamp(2rem,5vw,3.5rem);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:1.5rem}
 .banner h2{color:#fff;font-size:clamp(2.25rem,7vw,4.8rem)}
 .banner p{margin-top:1rem;max-width:30rem}
 .banner .cta{justify-content:flex-start}
@@ -154,13 +178,17 @@ footer{border-top:1px solid var(--hair);margin-top:3rem;padding-block:1.25rem 2r
 footer p+p{margin-top:.6rem}
 footer .legal{max-width:44rem;font-size:.85rem}
 
+@media (prefers-color-scheme:dark){
+  .cmd{box-shadow:inset 0 0 0 1px var(--hair)}
+  .banner{box-shadow:inset 0 0 0 1.5px var(--line)}
+}
 @media (max-width:900px){
   .cards,.first{grid-template-columns:minmax(0,1fr)}
   .cards{max-width:38rem;margin-inline:auto}
   .keys{grid-template-columns:repeat(2,minmax(0,1fr))}
   .token{display:none}
   .win{width:100%;max-width:42rem}
-  .win .crop{--x:79;--y:53;--w:1000;--h:780;border:1px solid #c8ccd6;border-radius:14px;background:#fff;box-shadow:0 24px 48px -22px rgba(8,31,69,.5)}
+  .win .crop{--x:79;--y:53;--w:1000;--h:780;border:1px solid var(--win-line);border-radius:14px;background:var(--shot-bg);box-shadow:0 24px 48px -22px var(--win-shadow)}
   .card.wide{text-align:left;padding-bottom:0}
   .card.wide .full{display:none}
   .pair{display:grid;gap:.75rem;width:100%;max-width:30rem;margin-inline:auto}
@@ -168,7 +196,7 @@ footer .legal{max-width:44rem;font-size:.85rem}
   .note{flex-direction:column;align-items:flex-start;gap:.75rem}
 }
 @media (max-width:700px){
-  header .btn{order:1;margin-left:auto}
+  header .actions{order:1;margin-left:auto}
   header .links{order:2;width:100%;margin:0;justify-content:space-between;gap:.5rem;border-block:1px solid var(--hair)}
   footer .links{margin-left:0}
   .steps{grid-template-columns:minmax(0,1fr);gap:2.25rem}
@@ -187,6 +215,13 @@ footer .legal{max-width:44rem;font-size:.85rem}
   .keys{grid-template-columns:minmax(0,1fr)}
   .cta .btn{width:100%}
 }
+@media (max-width:400px){
+  header.bar{column-gap:.5rem}
+  header .brand{font-size:1.5rem;gap:.2rem}
+  header .brand img{width:38px;height:38px}
+  header .actions{gap:.25rem}
+  header .btn.small{padding-inline:.9rem}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -202,9 +237,13 @@ footer .legal{max-width:44rem;font-size:.85rem}
     <a href="#features">Features</a>
     <a href="#first-open">First open</a>
     <a href="#shortcuts">Shortcuts</a>
-    <a href="https://github.com/thearchitgulati/ReadMD">GitHub</a>
   </nav>
-  <a class="btn small" href="https://github.com/thearchitgulati/ReadMD/releases/latest">Download</a>
+  <div class="actions">
+    <a class="gh" href="https://github.com/thearchitgulati/ReadMD" aria-label="ReadMD on GitHub">
+      <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    </a>
+    <a class="btn small" href="https://github.com/thearchitgulati/ReadMD/releases/latest">Download</a>
+  </div>
 </header>
 
 <main id="main">
@@ -216,13 +255,12 @@ footer .legal{max-width:44rem;font-size:.85rem}
       <a class="btn" href="https://github.com/thearchitgulati/ReadMD/releases/latest">
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v10M4.5 8 9 12.5 13.5 8M3 16h12"/></svg>
         Download for Mac</a>
-      <a class="btn ghost" href="https://github.com/thearchitgulati/ReadMD">View source on GitHub</a>
     </div>
     <p class="reqs">Version 1.0.3 · Apple Silicon · macOS 26 or newer · About 1 MB<br>Not yet notarized by Apple: <a href="#first-open">see how to open it the first time</a>.</p>
 
     <div class="stage">
       <svg class="blob" viewBox="0 0 900 600" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc6ff"/><stop offset="1" stop-color="#0a6cf0"/></linearGradient></defs>
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blob-a)"/><stop offset="1" style="stop-color:var(--blob-b)"/></linearGradient></defs>
         <path fill="url(#g)" d="M196 38C318-14 430 70 566 46s268-6 298 104-52 160-18 264-22 168-158 166-190-46-312-18S96 586 52 486s50-160 30-270S74 90 196 38Z"/>
       </svg>
       <span class="token t1" aria-hidden="true"># Heading</span>
@@ -233,7 +271,7 @@ footer .legal{max-width:44rem;font-size:.85rem}
       <figure>
         <div class="win">
           <div class="crop">
-            <img src="assets/shots/reading.png" width="1800" height="1242" fetchpriority="high" alt="ReadMD showing Launch notes.md in preview: an outline sidebar, a toolbar with search, and a bar reading “This document is open for reading. Do you want to edit it?” above the formatted page.">
+            <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shots/reading-dark.png"><img src="assets/shots/reading.png" width="1800" height="1242" fetchpriority="high" alt="ReadMD showing Launch notes.md in preview: an outline sidebar, a toolbar with search, and a bar reading “This document is open for reading. Do you want to edit it?” above the formatted page."></picture>
           </div>
         </div>
         <figcaption><span>ReadMD with a demo document.</span></figcaption>
@@ -252,27 +290,27 @@ footer .legal{max-width:44rem;font-size:.85rem}
           <h3>No accidental edits</h3>
           <p>Files open read-only. Press Edit or ⌘E when you want to change something. New documents are editable from the start.</p>
           <div class="demo"><div class="crop" style="--x:412;--y:127">
-            <img src="assets/shots/reading.png" width="1800" height="1242" loading="lazy" alt="The bar saying this document is open for reading, above the Launch notes page.">
+            <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shots/reading-dark.png"><img src="assets/shots/reading.png" width="1800" height="1242" loading="lazy" alt="The bar saying this document is open for reading, above the Launch notes page."></picture>
           </div></div>
         </article>
         <article class="card">
           <h3>Find your place</h3>
           <p>Jump around with an outline built from your headings (⌃⌘S). Search with highlights (⌘F) and press Return for the next match.</p>
           <div class="demo"><div class="crop find">
-            <img src="assets/shots/search.png" width="1800" height="1242" loading="lazy" alt="A search for “link” with the match highlighted in the formatted page.">
+            <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shots/search-dark.png"><img src="assets/shots/search.png" width="1800" height="1242" loading="lazy" alt="A search for “link” with the match highlighted in the formatted page."></picture>
           </div></div>
         </article>
         <article class="card wide">
           <h3>Source, split or preview</h3>
           <p>See the raw Markdown, the formatted page, or both. In split view the two sides scroll together.</p>
           <div class="demo">
-            <img class="full" src="assets/shots/split.png" width="1800" height="1242" loading="lazy" alt="ReadMD in split view: raw Markdown on the left and the same document formatted on the right.">
+            <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shots/split-dark.png"><img class="full" src="assets/shots/split.png" width="1800" height="1242" loading="lazy" alt="ReadMD in split view: raw Markdown on the left and the same document formatted on the right."></picture>
             <div class="pair">
               <div class="crop" style="--x:420;--y:150">
-                <img src="assets/shots/split.png" width="1800" height="1242" loading="lazy" alt="Split view, source side: the raw Markdown of the Launch notes document.">
+                <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shots/split-dark.png"><img src="assets/shots/split.png" width="1800" height="1242" loading="lazy" alt="Split view, source side: the raw Markdown of the Launch notes document."></picture>
               </div>
               <div class="crop" style="--x:1115;--y:180">
-                <img src="assets/shots/split.png" width="1800" height="1242" loading="lazy" alt="Split view, preview side: the same text as a formatted page.">
+                <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shots/split-dark.png"><img src="assets/shots/split.png" width="1800" height="1242" loading="lazy" alt="Split view, preview side: the same text as a formatted page."></picture>
               </div>
             </div>
           </div>
