@@ -131,11 +131,11 @@ section{scroll-margin-top:1rem}
 .pair{display:none}
 mark{background:var(--mark);color:#081f45;border-radius:3px;padding:0 2px}
 .extras{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin:1.1rem 0 0;padding:0}
-.extras li{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:1.3rem 1.4rem}
-.extras h3{font:700 1.05rem/1.3 var(--text);font-stretch:normal;text-transform:none;letter-spacing:0;color:var(--ink);margin:.9rem 0 .25rem}
-.extras p{font-size:.95rem;line-height:1.45}
-.ico{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:14px;background:var(--chip);color:var(--chip-fg)}
-.ico svg{width:1.4rem;height:1.4rem}
+.extras li{display:grid;grid-template-columns:2.25rem minmax(0,1fr);column-gap:.8rem;align-content:center;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:.8rem .9rem}
+.extras h3{font:700 .95rem/1.3 var(--text);font-stretch:normal;text-transform:none;letter-spacing:0;color:var(--ink);margin:0}
+.extras p{grid-column:2;font-size:.85rem;line-height:1.4}
+.ico{grid-row:span 2;align-self:center;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:10px;background:var(--chip);color:var(--chip-fg)}
+.ico svg{width:1.15rem;height:1.15rem}
 
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;text-align:center}
 .steps li{position:relative}
@@ -233,8 +233,7 @@ footer .legal{max-width:44rem;font-size:.85rem}
   .demo .crop{width:100%;max-width:26rem;margin-inline:auto}
   header .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;border:0}
   header .links a{background:var(--chip);color:var(--chip-fg);border-radius:999px;font-weight:600;font-size:.9rem}
-  .extras{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
-  .extras li{padding:1rem .9rem;border-radius:18px}
+  .extras{grid-template-columns:minmax(0,1fr);max-width:26rem}
   .open{flex-direction:column;text-align:center}
   .open .btn{width:100%}
   .banner{text-align:center}
