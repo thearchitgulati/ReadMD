@@ -102,6 +102,6 @@ MIT, see [LICENSE](LICENSE). Markdown parsing uses [swift-markdown](https://gith
 
 ---
 
-Made by [Archit Gulati](https://github.com/thearchitgulati).
+© 2026 [Archit Gulati](https://github.com/thearchitgulati). Released under the [MIT License](LICENSE).
 
 ReadMD is an independent open-source project. It is not affiliated with, endorsed by or sponsored by Apple Inc. Apple, Mac and macOS are trademarks of Apple Inc.

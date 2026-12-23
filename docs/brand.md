@@ -73,4 +73,4 @@ System fonts only; nothing is downloaded.
 
 ## Attribution
 
-The site footer credits the author (Made by Archit Gulati) and carries the notice that ReadMD is independent and not affiliated with, endorsed by or sponsored by Apple Inc.
+The site footer carries the copyright line (© 2026 Archit Gulati. Released under the MIT License.) and carries the notice that ReadMD is independent and not affiliated with, endorsed by or sponsored by Apple Inc.
