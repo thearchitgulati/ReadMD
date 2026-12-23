@@ -130,8 +130,12 @@ section{scroll-margin-top:1rem}
 .card.wide .demo{padding-top:.75rem}
 .pair{display:none}
 mark{background:var(--mark);color:#081f45;border-radius:3px;padding:0 2px}
-.extras{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:1.75rem 0 0;padding:0}
-.extras li{background:var(--surface);border:1px solid var(--pill-line);color:var(--ink);border-radius:999px;padding:.4rem 1rem;font-size:.95rem}
+.extras{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin:1.1rem 0 0;padding:0}
+.extras li{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:1.3rem 1.4rem}
+.extras h3{font:700 1.05rem/1.3 var(--text);font-stretch:normal;text-transform:none;letter-spacing:0;color:var(--ink);margin:.9rem 0 .25rem}
+.extras p{font-size:.95rem;line-height:1.45}
+.ico{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:14px;background:var(--chip);color:var(--chip-fg)}
+.ico svg{width:1.4rem;height:1.4rem}
 
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;text-align:center}
 .steps li{position:relative}
@@ -186,6 +190,7 @@ footer .legal{max-width:44rem;font-size:.85rem}
 @media (max-width:900px){
   .cards,.first{grid-template-columns:minmax(0,1fr)}
   .cards{max-width:38rem;margin-inline:auto}
+  .extras{grid-template-columns:repeat(2,minmax(0,1fr));max-width:38rem;margin-inline:auto}
   .keys{grid-template-columns:repeat(2,minmax(0,1fr))}
   .token{display:none}
   .win{width:100%;max-width:42rem}
@@ -225,10 +230,8 @@ footer .legal{max-width:44rem;font-size:.85rem}
   .demo .crop{width:100%;max-width:26rem;margin-inline:auto}
   header .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;border:0}
   header .links a{background:var(--chip);color:var(--chip-fg);border-radius:999px;font-weight:600;font-size:.9rem}
-  .extras{display:grid;gap:0;max-width:26rem;margin-inline:auto;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:.35rem 1.1rem}
-  .extras li{display:flex;align-items:baseline;gap:.7rem;background:none;border:0;border-radius:0;padding:.75rem 0;line-height:1.45}
-  .extras li+li{border-top:1px solid var(--hair)}
-  .extras li::before{content:"\2713";color:var(--link);font-weight:700}
+  .extras{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+  .extras li{padding:1rem .9rem;border-radius:18px}
   .open{flex-direction:column;text-align:center}
   .open .btn{width:100%}
   .banner{text-align:center}
@@ -338,12 +341,12 @@ footer .legal{max-width:44rem;font-size:.85rem}
         </article>
       </div>
       <ul class="extras" aria-label="Also included">
-        <li>Zoom in and out</li>
-        <li>Words, characters, lines and reading time</li>
-        <li>Share button</li>
-        <li>Asks Save, Revert or Cancel before closing changes</li>
-        <li>Native macOS toolbar</li>
-        <li>Works offline, no account</li>
+        <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 11h6M11 8v6"/></svg></span><h3>Zoom</h3><p>Make text larger or smaller.</p></li>
+        <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><h3>Document stats</h3><p>Words, characters, lines and reading time.</p></li>
+        <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></span><h3>Share</h3><p>Send a file from the toolbar.</p></li>
+        <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg></span><h3>Safe closing</h3><p>Asks to Save, Revert or Cancel.</p></li>
+        <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/></svg></span><h3>Native toolbar</h3><p>The controls you know from macOS.</p></li>
+        <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M4 4l16 16"/></svg></span><h3>Works offline</h3><p>No account needed.</p></li>
       </ul>
     </div>
   </section>
