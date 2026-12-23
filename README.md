@@ -4,7 +4,7 @@
 
 <p align="center">A free, native Markdown reader and editor for Mac. Read first, edit when you choose.</p>
 
-<p align="center"><a href="https://github.com/thearchitgulati/ReadMD/releases/latest"><b>Download for Mac</b></a> · <a href="GUIDE.md">User guide</a></p>
+<p align="center"><a href="https://github.com/thearchitgulati/ReadMD/releases/latest"><b>Download for Mac</b></a> · <a href="https://readmd-snowy.vercel.app">Website</a> · <a href="GUIDE.md">User guide</a></p>
 
 Needs Apple Silicon and macOS 26 or newer.
 
