@@ -161,7 +161,7 @@ mark{background:var(--mark);color:#081f45;border-radius:3px;padding:0 2px}
 .note{grid-column:1/-1;flex-direction:row;align-items:center;gap:1.5rem}
 .note h3{margin:0;flex:none}
 
-.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:0;padding:0;list-style:none}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:0;padding:0;list-style:none}
 .keys li{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:.85rem 1rem;color:var(--ink)}
 .keys li span:last-child{display:flex;gap:.3rem;flex:none}
 kbd{font:600 .95rem/1 var(--text);min-width:2rem;text-align:center;background:var(--key-bg);border:1.5px solid var(--key-line);border-bottom-width:4px;border-radius:8px;padding:.45rem .5rem}
@@ -186,6 +186,9 @@ footer .legal{max-width:44rem;font-size:.85rem}
 @media (prefers-color-scheme:dark){
   .cmd{box-shadow:inset 0 0 0 1px var(--hair)}
   .banner{box-shadow:inset 0 0 0 1.5px var(--line)}
+}
+@media (max-width:1060px){
+  .keys{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:900px){
   .cards,.first{grid-template-columns:minmax(0,1fr)}
@@ -245,6 +248,15 @@ footer .legal{max-width:44rem;font-size:.85rem}
   header .brand img{width:38px;height:38px}
   header .actions{gap:.25rem}
   header .btn.small{padding-inline:.9rem}
+}
+/* one spacing step inside the tinted sections: sides, bottom and gaps between cards all match */
+.ice,.butter{--inset:1.25rem}
+.band.ice,.band.butter{padding-bottom:var(--inset)}
+.band.ice>.wrap,.band.butter>.wrap{width:calc(100% - 2 * var(--inset))}
+.ice .cards,.ice .first,.ice .extras,.butter .keys{gap:var(--inset)}
+.ice .extras,.butter .open{margin-top:var(--inset)}
+@media (max-width:560px){
+  .ice,.butter{--inset:.75rem}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -418,12 +430,13 @@ footer .legal{max-width:44rem;font-size:.85rem}
         </div>
         <ul class="keys">
           <li><span>Edit a document</span><span><kbd>⌘</kbd><kbd>E</kbd></span></li>
-          <li><span>Outline sidebar</span><span><kbd>⌃</kbd><kbd>⌘</kbd><kbd>S</kbd></span></li>
+          <li><span>Outline</span><span><kbd>⌃</kbd><kbd>⌘</kbd><kbd>S</kbd></span></li>
           <li><span>Search</span><span><kbd>⌘</kbd><kbd>F</kbd></span></li>
           <li><span>Next match</span><span><kbd>Return</kbd></span></li>
           <li><span>Zoom in</span><span><kbd>⌘</kbd><kbd>=</kbd></span></li>
           <li><span>Zoom out</span><span><kbd>⌘</kbd><kbd>−</kbd></span></li>
           <li><span>Actual size</span><span><kbd>⌘</kbd><kbd>0</kbd></span></li>
+          <li><span>Full screen</span><span><kbd>⌃</kbd><kbd>⌘</kbd><kbd>F</kbd></span></li>
         </ul>
         <div class="open">
           <div>
