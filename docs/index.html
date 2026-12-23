@@ -33,23 +33,25 @@ h2{font-size:clamp(2.4rem,6vw,4rem)}
 h3{font-size:1.75rem;line-height:1}
 p{margin:0}
 .wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+/* enlarge the hit area of links inside running text without moving the text */
+p a:not(.btn){padding-block:.85rem}
 .skip{position:absolute;left:1rem;top:-4rem;background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:8px;z-index:20}
 .skip:focus{top:1rem;color:#fff}
 
 /* header and footer */
-.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.9rem}
-.brand{display:flex;align-items:center;gap:.35rem;text-decoration:none;color:var(--ink);font:800 1.7rem/1 var(--display);font-stretch:condensed}
+.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1.6rem;padding-block:.9rem}
+.brand{display:flex;align-items:center;gap:.35rem;min-height:44px;text-decoration:none;color:var(--ink);font:800 1.7rem/1 var(--display);font-stretch:condensed}
 .brand:hover{color:var(--ink)}
 .brand img{width:44px;height:44px}
-.links{display:flex;align-items:center;gap:1.6rem;font-size:.95rem}
-.links a:not(.btn){color:var(--ink);text-decoration:none}
-.links a:not(.btn):hover{text-decoration:underline}
+.links{display:flex;align-items:center;gap:1.6rem;margin-left:auto;font-size:.95rem}
+.links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--ink);text-decoration:none}
+.links a:hover{text-decoration:underline}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:48px;padding:.7rem 1.4rem;border-radius:999px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;text-decoration:none;line-height:1.2}
 .btn:hover{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
 .btn.ghost:hover{background:var(--ice);color:var(--ink)}
-.btn.small{min-height:40px;padding:.45rem 1.1rem;font-size:.95rem}
+.btn.small{min-height:44px;padding:.45rem 1.1rem;font-size:.95rem}
 
 /* hero */
 .hero{border:1.5px solid var(--line);border-radius:28px;overflow:hidden;text-align:center;padding:clamp(2.5rem,6vw,4.5rem) clamp(.85rem,3vw,2rem) 0;background:var(--white)}
@@ -70,39 +72,16 @@ h1 em{font-style:normal;color:var(--blue)}
 .t3{right:1%;top:26%;transform:rotate(6deg)}
 .t4{right:2%;bottom:13%;transform:rotate(-5deg)}
 
-/* app window illustration */
+/* screenshots: real captures, 1800x1242 with a transparent shadow margin.
+   A .crop shows the region --x --y --w --h (in image pixels) at a readable size. */
 figure{margin:0;position:relative;z-index:1}
-.win{width:min(780px,100%);margin-inline:auto;background:#fff;border:1px solid #c8ccd6;border-radius:16px;box-shadow:0 30px 60px -22px rgba(8,31,69,.5);overflow:hidden;text-align:left;font-size:13px;line-height:1.5;color:#1d1d1f;user-select:none}
-.tb{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f6f6f8;border-bottom:1px solid var(--hair)}
-.lights{display:flex;gap:7px;flex:none}
-.lights i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
-.lights i:nth-child(2){background:#febc2e}
-.lights i:nth-child(3){background:#28c840}
-.pill{display:flex;align-items:center;gap:2px;flex:none;background:#fff;border:1px solid #dfe1e8;border-radius:999px;padding:2px 4px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.pill b{display:grid;place-items:center;width:26px;height:24px;font-weight:600;font-size:12px;color:#3a3a3c}
-.pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.title{min-width:0;margin-right:auto;line-height:1.25}
-.title strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.title small{color:#63636a;font-size:11px}
-.more{display:none}
-.main{display:flex}
-.side{width:170px;flex:none;background:#f3f4f7;border-right:1px solid var(--hair);padding:14px 12px;font-size:12px}
-.side p{padding:3px 6px;border-radius:6px}
-.side p.h1{font-weight:700;background:#e2e6ee}
-.side p.h2{padding-left:16px}
-.doc{flex:1;min-width:0}
-.lock{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fafafb;border-bottom:1px solid var(--hair);font-size:12px}
-.lock svg{width:13px;height:13px;flex:none;fill:#6e6e73}
-.lock .e{margin-left:auto;flex:none;background:#fff;border:1px solid #d4d6dd;border-radius:6px;padding:2px 14px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
-.page{padding:20px 30px 28px}
-.page .md1{font-size:25px;font-weight:700;line-height:1.2;border-bottom:1px solid var(--hair);padding-bottom:8px;margin-bottom:12px}
-.page .md2{font-size:17px;font-weight:700;margin:16px 0 6px}
-.page ul{margin:0;padding-left:20px}
-.page blockquote{margin:12px 0 0;border-left:3px solid var(--sky);padding:2px 0 2px 12px;color:#55555c}
-.page code{font-family:var(--mono);font-size:12px;background:#f0f1f4;border-radius:4px;padding:1px 5px}
-.page pre{margin:10px 0 0;background:#f4f5f8;border-radius:8px;padding:10px 12px;font:12px/1.6 var(--mono);white-space:pre-wrap}
-figcaption{font-size:.8rem;margin-top:.9rem;text-align:center;color:var(--ink)}
-figcaption span{background:rgba(255,255,255,.92);border-radius:999px;padding:.25rem .8rem}
+.win{width:min(880px,100% - 11rem);margin-inline:auto}
+.win .crop{--x:0;--y:0;--w:1800;--h:1242}
+.crop{position:relative;overflow:hidden;aspect-ratio:var(--w)/var(--h)}
+.crop img{position:absolute;display:block;max-width:none;height:auto;width:calc(180000% / var(--w));left:calc(var(--x) * -100% / var(--w));top:calc(var(--y) * -100% / var(--h))}
+.full{display:block;width:100%;height:auto}
+figcaption{font-size:.85rem;margin-top:.6rem;text-align:center;color:var(--ink)}
+figcaption span{display:inline-block;background:rgba(255,255,255,.92);border-radius:999px;padding:.25rem .8rem}
 
 /* sections */
 section{scroll-margin-top:1rem}
@@ -114,22 +93,17 @@ section{scroll-margin-top:1rem}
 .butter{background:var(--butter);border-radius:32px;margin-top:1.5rem}
 .banner{margin-top:1.5rem}
 
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
 .card{display:flex;flex-direction:column;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:1.5rem 1.4rem 0;overflow:hidden}
 .card h3{margin-bottom:.65rem}
 .card>p{font-size:1rem}
 .demo{margin-top:auto;padding-top:1.4rem}
-.shot{height:170px;border:1px solid var(--hair);border-bottom:0;border-radius:12px 12px 0 0;background:var(--paper);overflow:hidden;font-size:12px;line-height:1.5;color:var(--ink)}
-.shot .lock{font-size:11px}
-.ln{display:block;height:7px;border-radius:4px;background:#d5d9e3;margin:10px 14px}
-.ln.w7{width:65%}.ln.w5{width:45%}.ln.h{background:var(--ink);height:10px;width:40%;margin-top:16px}
-.split{display:grid;grid-template-columns:1fr 1fr;height:100%}
-.split>div{padding:12px;min-width:0;overflow:hidden}
-.split>div:first-child{border-right:1px solid var(--hair);font-family:var(--mono);font-size:11px;background:#fff}
-.split b.t{display:block;font-size:17px;margin-bottom:4px}
-.find{display:flex;align-items:center;gap:6px;margin:12px 12px 4px;background:#fff;border:1px solid var(--hair);border-radius:999px;padding:4px 12px}
-.find span{margin-left:auto;color:var(--body)}
-.shot p{padding:3px 14px}
+.demo .crop{--w:590;--h:420;border:1px solid var(--hair);border-bottom:0;border-radius:12px 12px 0 0;background:#fff}
+.demo .crop.find{--x:1069;--y:56;--w:660;--h:470}
+.card.wide{grid-column:1/-1;padding-bottom:.5rem;text-align:center}
+.card.wide>p{max-width:36rem;margin-inline:auto}
+.card.wide .demo{padding-top:.75rem}
+.pair{display:none}
 mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .extras{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:1.75rem 0 0;padding:0}
 .extras li{background:#fff;border:1px solid #b9d3f5;color:var(--ink);border-radius:999px;padding:.4rem 1rem;font-size:.95rem}
@@ -143,17 +117,20 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .steps h3{margin-bottom:.6rem}
 .steps p{max-width:19rem;margin-inline:auto;font-size:1rem}
 
-.first{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.25rem;align-items:start}
-.panel{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:clamp(1.25rem,3vw,2rem)}
+.first{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.panel{display:flex;flex-direction:column;min-width:0;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:clamp(1.1rem,3vw,2rem)}
 .panel h3{margin-bottom:1rem}
-.panel ol{margin:0;padding-left:1.3rem}
-.panel li{margin-bottom:.7rem;padding-left:.3rem}
-.panel li::marker{font-weight:700;color:var(--blue)}
-.panel li strong,.panel p strong{color:var(--ink)}
-.cmd{position:relative;margin:1rem 0 0;background:var(--ink);color:#fff;border-radius:14px;padding:1rem}
+.panel p strong,.panel li strong{color:var(--ink)}
+.howto{flex:1;display:flex;flex-direction:column;list-style:none;counter-reset:step;margin:0;padding:0}
+.howto li{flex:1;counter-increment:step;display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.8rem;align-items:center;padding-block:.65rem;border-top:1px solid var(--hair)}
+.howto li:last-child{padding-bottom:0}
+.howto li::before{content:counter(step);display:grid;place-items:center;width:2rem;height:2rem;border-radius:10px;background:var(--ice);color:var(--blue-deep);font-weight:700}
+.cmd{margin-top:auto;background:var(--ink);color:#fff;border-radius:14px;padding:1rem}
+.panel .cmd-intro{margin-bottom:1rem}
 .cmd code{display:block;font:.85rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.copy{margin-top:.75rem;font:600 .85rem var(--text);background:#fff;color:var(--ink);border:0;border-radius:999px;min-height:36px;padding:.35rem 1rem;cursor:pointer}
-.stack{display:grid;gap:1.25rem}
+.copy{margin-top:.75rem;font:600 .85rem var(--text);background:#fff;color:var(--ink);border:0;border-radius:999px;min-height:44px;padding:.35rem 1.2rem;cursor:pointer}
+.note{grid-column:1/-1;flex-direction:row;align-items:center;gap:1.5rem}
+.note h3{margin:0;flex:none}
 
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:0;padding:0;list-style:none}
 .keys li{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:.85rem 1rem;color:var(--ink)}
@@ -174,17 +151,26 @@ kbd{font:600 .95rem/1 var(--text);min-width:2rem;text-align:center;background:#f
 .art img{position:relative;width:min(260px,80%);height:auto}
 
 footer{border-top:1px solid var(--hair);margin-top:3rem;padding-block:1.25rem 2rem;font-size:.9rem}
-footer .bar{flex-wrap:wrap}
+footer p+p{margin-top:.6rem}
+footer .legal{max-width:44rem;font-size:.85rem}
 
 @media (max-width:900px){
   .cards,.first{grid-template-columns:minmax(0,1fr)}
-  .cards{max-width:30rem;margin-inline:auto}
+  .cards{max-width:38rem;margin-inline:auto}
   .keys{grid-template-columns:repeat(2,minmax(0,1fr))}
   .token{display:none}
-  .links a.opt{display:none}
+  .win{width:100%;max-width:42rem}
+  .win .crop{--x:79;--y:53;--w:1000;--h:780;border:1px solid #c8ccd6;border-radius:14px;background:#fff;box-shadow:0 24px 48px -22px rgba(8,31,69,.5)}
+  .card.wide{text-align:left;padding-bottom:0}
+  .card.wide .full{display:none}
+  .pair{display:grid;gap:.75rem;width:100%;max-width:30rem;margin-inline:auto}
+  .demo .pair .crop{--w:500;--h:300}
+  .note{flex-direction:column;align-items:flex-start;gap:.75rem}
 }
 @media (max-width:700px){
-  .side{display:none}
+  header .btn{order:1;margin-left:auto}
+  header .links{order:2;width:100%;margin:0;justify-content:space-between;gap:.5rem;border-block:1px solid var(--hair)}
+  footer .links{margin-left:0}
   .steps{grid-template-columns:minmax(0,1fr);gap:2.25rem}
   .steps li+li::before{display:none}
   .banner{grid-template-columns:minmax(0,1fr)}
@@ -192,16 +178,14 @@ footer .bar{flex-wrap:wrap}
 }
 @media (max-width:560px){
   .wrap{width:calc(100% - 1.5rem)}
-  .tb{gap:6px;padding:8px}
-  .lights{gap:5px}
-  .lights i{width:9px;height:9px}
-  .tb .wide{display:none}
-  .more{display:flex}
-  .lock{flex-wrap:nowrap;padding:8px 10px;font-size:11px}
-  .page{padding:16px 16px 22px}
+  .band>.wrap{width:calc(100% - 1.25rem)}
+  .win .crop{--x:412;--y:127;--w:520;--h:580}
+  .demo .crop{--w:540;--h:420}
+  .demo .pair .crop{--w:500;--h:300}
+  .demo .crop.find{--x:1100;--w:540;--h:420}
+  .card{padding-inline:1rem}
   .keys{grid-template-columns:minmax(0,1fr)}
   .cta .btn{width:100%}
-  .links a.gh{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -215,12 +199,12 @@ footer .bar{flex-wrap:wrap}
 <header class="wrap bar">
   <a class="brand" href="#main"><img src="assets/icon-512.png" alt="" width="44" height="44">ReadMD</a>
   <nav class="links" aria-label="Main">
-    <a class="opt" href="#features">Features</a>
-    <a class="opt" href="#first-open">First open</a>
-    <a class="opt" href="#shortcuts">Shortcuts</a>
-    <a class="gh" href="https://github.com/thearchitgulati/ReadMD">GitHub</a>
-    <a class="btn small" href="https://github.com/thearchitgulati/ReadMD/releases/latest">Download</a>
+    <a href="#features">Features</a>
+    <a href="#first-open">First open</a>
+    <a href="#shortcuts">Shortcuts</a>
+    <a href="https://github.com/thearchitgulati/ReadMD">GitHub</a>
   </nav>
+  <a class="btn small" href="https://github.com/thearchitgulati/ReadMD/releases/latest">Download</a>
 </header>
 
 <main id="main">
@@ -247,49 +231,12 @@ footer .bar{flex-wrap:wrap}
       <span class="token t4" aria-hidden="true">- [ ] to do</span>
 
       <figure>
-        <div class="win" role="img" aria-label="Illustration of the ReadMD window showing a document called Launch notes.md in preview, with an outline sidebar, a toolbar, and a bar that reads: This document is open for reading. Do you want to edit it? with an Edit button.">
-          <div aria-hidden="true">
-            <div class="tb">
-              <span class="lights"><i></i><i></i><i></i></span>
-              <span class="pill"><b><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2.5"/><path d="M6 2.5v11"/></svg></b></span>
-              <span class="title"><strong>Launch notes.md</strong><small>41 words</small></span>
-              <span class="pill wide"><b>−</b><b>1</b><b>+</b></span>
-              <span class="pill wide"><b><svg viewBox="0 0 16 16"><path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8Z"/><circle cx="8" cy="8" r="2"/></svg></b></span>
-              <span class="pill wide"><b><svg viewBox="0 0 16 16"><path d="M8 7v5M8 4v.2"/></svg></b><b><svg viewBox="0 0 16 16"><path d="M8 10V1.5M5 4l3-2.8L11 4M4.5 7H3v7.5h10V7h-1.5"/></svg></b></span>
-              <span class="pill"><b><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg></b></span>
-              <span class="pill more"><b>»</b></span>
-            </div>
-            <div class="main">
-              <div class="side">
-                <p class="h1">Launch notes</p>
-                <p class="h2">This week</p>
-                <p class="h2">Before we ship</p>
-              </div>
-              <div class="doc">
-                <div class="lock">
-                  <svg viewBox="0 0 12 14"><path d="M3 6V4a3 3 0 0 1 6 0v2h1.5v7h-9V6Zm1.5 0h3V4a1.5 1.5 0 0 0-3 0Z"/></svg>
-                  <span>This document is open for reading. Do you want to edit it?</span>
-                  <span class="e">Edit</span>
-                </div>
-                <div class="page">
-                  <p class="md1">Launch notes</p>
-                  <p>A short plan for the <strong>spring release</strong>.</p>
-                  <p class="md2">This week</p>
-                  <ul>
-                    <li>Finish the welcome guide</li>
-                    <li>Check every link</li>
-                    <li>Tidy the <code>README</code></li>
-                  </ul>
-                  <blockquote>Small steps, shipped often.</blockquote>
-                  <p class="md2">Before we ship</p>
-                  <pre>swift build
-swift test</pre>
-                </div>
-              </div>
-            </div>
+        <div class="win">
+          <div class="crop">
+            <img src="assets/shots/reading.png" width="1800" height="1242" fetchpriority="high" alt="ReadMD showing Launch notes.md in preview: an outline sidebar, a toolbar with search, and a bar reading “This document is open for reading. Do you want to edit it?” above the formatted page.">
           </div>
         </div>
-        <figcaption><span>Illustration of the app window, with made-up demo text.</span></figcaption>
+        <figcaption><span>ReadMD with a demo document.</span></figcaption>
       </figure>
     </div>
   </div>
@@ -304,29 +251,31 @@ swift test</pre>
         <article class="card">
           <h3>No accidental edits</h3>
           <p>Files open read-only. Press Edit or ⌘E when you want to change something. New documents are editable from the start.</p>
-          <div class="demo" aria-hidden="true"><div class="shot">
-            <div class="lock"><span>Open for reading</span><span class="e">Edit</span></div>
-            <span class="ln h"></span><span class="ln"></span><span class="ln w7"></span><span class="ln"></span><span class="ln w5"></span>
+          <div class="demo"><div class="crop" style="--x:412;--y:127">
+            <img src="assets/shots/reading.png" width="1800" height="1242" loading="lazy" alt="The bar saying this document is open for reading, above the Launch notes page.">
           </div></div>
-        </article>
-        <article class="card">
-          <h3>Source, split or preview</h3>
-          <p>See the raw Markdown, the formatted page, or both. In split view the two sides scroll together.</p>
-          <div class="demo" aria-hidden="true"><div class="shot"><div class="split">
-            <div># Garden<br><br>## Spring<br>- Sow peas<br>- **Water** daily</div>
-            <div><b class="t">Garden</b><strong>Spring</strong><br>• Sow peas<br>• <strong>Water</strong> daily</div>
-          </div></div></div>
         </article>
         <article class="card">
           <h3>Find your place</h3>
           <p>Jump around with an outline built from your headings (⌃⌘S). Search with highlights (⌘F) and press Return for the next match.</p>
-          <div class="demo" aria-hidden="true"><div class="shot">
-            <div class="find">peas <span>1 of 2</span></div>
-            <p><strong>Spring</strong></p>
-            <p>Sow <mark>peas</mark> in the first bed.</p>
-            <p>Net the <mark>peas</mark> early.</p>
-            <span class="ln w7"></span>
+          <div class="demo"><div class="crop find">
+            <img src="assets/shots/search.png" width="1800" height="1242" loading="lazy" alt="A search for “link” with the match highlighted in the formatted page.">
           </div></div>
+        </article>
+        <article class="card wide">
+          <h3>Source, split or preview</h3>
+          <p>See the raw Markdown, the formatted page, or both. In split view the two sides scroll together.</p>
+          <div class="demo">
+            <img class="full" src="assets/shots/split.png" width="1800" height="1242" loading="lazy" alt="ReadMD in split view: raw Markdown on the left and the same document formatted on the right.">
+            <div class="pair">
+              <div class="crop" style="--x:420;--y:150">
+                <img src="assets/shots/split.png" width="1800" height="1242" loading="lazy" alt="Split view, source side: the raw Markdown of the Launch notes document.">
+              </div>
+              <div class="crop" style="--x:1115;--y:180">
+                <img src="assets/shots/split.png" width="1800" height="1242" loading="lazy" alt="Split view, preview side: the same text as a formatted page.">
+              </div>
+            </div>
+          </div>
         </article>
       </div>
       <ul class="extras" aria-label="Also included">
@@ -375,26 +324,24 @@ swift test</pre>
       <div class="first">
         <div class="panel">
           <h3>In System Settings</h3>
-          <ol>
-            <li><strong>Open ReadMD once.</strong> macOS shows a warning.</li>
-            <li><strong>Close the warning.</strong></li>
-            <li>Go to <strong>System Settings &gt; Privacy &amp; Security</strong>.</li>
-            <li>Scroll down and click <strong>Open Anyway</strong>.</li>
+          <ol class="howto">
+            <li><span><strong>Open ReadMD once.</strong> macOS shows a warning.</span></li>
+            <li><span><strong>Close the warning.</strong></span></li>
+            <li><span>Go to <strong>System Settings &gt; Privacy &amp; Security</strong>.</span></li>
+            <li><span>Scroll down and click <strong>Open Anyway</strong>.</span></li>
           </ol>
         </div>
-        <div class="stack">
-          <div class="panel">
-            <h3>Or use Terminal</h3>
-            <p>With ReadMD in your Applications folder, this removes the download quarantine flag from the app:</p>
-            <div class="cmd">
-              <code id="cmd">xattr -dr com.apple.quarantine /Applications/ReadMD.app</code>
-              <button class="copy" type="button" hidden>Copy command</button>
-            </div>
+        <div class="panel">
+          <h3>Or use Terminal</h3>
+          <p class="cmd-intro">With ReadMD in your Applications folder, this removes the download quarantine flag from the app:</p>
+          <div class="cmd">
+            <code id="cmd">xattr -dr com.apple.quarantine /Applications/ReadMD.app</code>
+            <button class="copy" type="button" hidden>Copy command</button>
           </div>
-          <div class="panel">
-            <h3>Good to know</h3>
-            <p>Images inside documents currently show as <strong>placeholders</strong>. ReadMD needs a Mac with <strong>Apple Silicon</strong> and <strong>macOS 26 or newer</strong>.</p>
-          </div>
+        </div>
+        <div class="panel note">
+          <h3>Good to know</h3>
+          <p>Images inside documents currently show as <strong>placeholders</strong>. ReadMD needs a Mac with <strong>Apple Silicon</strong> and <strong>macOS 26 or newer</strong>.</p>
         </div>
       </div>
     </div>
@@ -453,6 +400,8 @@ swift test</pre>
     </nav>
   </div>
   <p>Free and open source under the MIT license.</p>
+  <p>Made by <a href="https://github.com/thearchitgulati">Archit Gulati</a></p>
+  <p class="legal">ReadMD is an independent open-source project. It is not affiliated with, endorsed by or sponsored by Apple Inc. Apple, Mac and macOS are trademarks of Apple Inc.</p>
 </footer>
 
 <script>

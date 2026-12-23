@@ -67,4 +67,10 @@ System fonts only; nothing is downloaded.
 - **Ink blot.** One soft, irregular blob in a sky-to-blue gradient sits behind the product visual. One per view.
 - **Syntax tags.** Small tilted chips showing real Markdown (`# Heading`, `**bold**`, `> quote`), with an ink outline and a hard offset shadow. Decorative, hidden on small screens.
 - **Rounded paper.** Cards use a 1.5 px ink outline and 22 px corners; bands use 32 px; buttons are pills.
-- **Product visuals** are drawn in HTML and CSS with invented demo text, and labelled as illustrations.
+- **Product visuals** are real screenshots of the app showing a demo document (`docs/assets/shots/`, 1800 px wide, transparent shadow margin). Don't edit the PNGs or mock up the interface.
+- On narrow screens, crop with CSS to a readable detail instead of shrinking the whole window. Lazy-load images below the fold and give each meaningful alt text.
+- Caption honestly, for example "ReadMD with a demo document."
+
+## Attribution
+
+The site footer credits the author (Made by Archit Gulati) and carries the notice that ReadMD is independent and not affiliated with, endorsed by or sponsored by Apple Inc.
