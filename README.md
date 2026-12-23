@@ -1,25 +1,43 @@
-# ReadMD
+<p align="center"><img src="docs/assets/icon-512.png" alt="ReadMD icon" width="128"></p>
 
-A native macOS Markdown reader and editor (SwiftUI, Apple Silicon, Liquid Glass / macOS 26).
+<h1 align="center">ReadMD</h1>
 
-- Opens `.md` files read-only with an "Edit" bar (like Word's protected view); new documents are editable.
-- Source / Split / Preview views with synced scrolling, outline sidebar, zoom, search with highlights.
-- Preview-style top bar that collapses into a » menu as the window narrows.
+<p align="center">A free, native Markdown reader and editor for Mac. Read first, edit when you choose.</p>
 
-## Build
+<p align="center"><a href="https://github.com/thearchitgulati/ReadMD/releases/latest"><b>Download for Mac</b></a> · <a href="GUIDE.md">User guide</a></p>
+
+Needs Apple Silicon and macOS 26 or newer.
+
+## What you get
+
+- **Safe by default:** files open read-only until you click **Edit**.
+- **Source, Split or Preview**, with both sides scrolling together.
+- **Outline, zoom and search** for long documents.
+- **Feels like a Mac app:** native toolbar, full screen, share, save prompts.
+- **Small and private:** about 1 MB, no account, works offline.
+
+## Get started
+
+1. Download the `.dmg` from [Releases](https://github.com/thearchitgulati/ReadMD/releases/latest) and drag ReadMD to Applications.
+2. Open it once. macOS will block it, because it is not yet notarized.
+3. Go to **System Settings ▸ Privacy & Security** and click **Open Anyway**.
+
+Full instructions, shortcuts and troubleshooting are in the [user guide](GUIDE.md).
+
+## Build from source
+
+Requires Swift 6.2+ and the macOS 26 SDK. Command Line Tools are enough; Xcode is not needed.
 
 ```bash
-./scripts/build-app.sh        # builds dist/ReadMD.app (arm64, ad-hoc signed)
-swift test                    # 52 tests
-swift scripts/make-icon.swift Resources/AppIcon-1024.png 0   # redraw the icon
+git clone https://github.com/thearchitgulati/ReadMD.git
+cd ReadMD
+./scripts/build-app.sh   # builds dist/ReadMD.app
+swift test
 ```
 
-Requires Swift 6.2+ and the macOS 26 SDK (Command Line Tools are enough; Xcode is not required).
+## Contributing
 
-## Sharing
-
-`dist/ReadMD-1.0.2.dmg` is ad-hoc signed, not notarized. Recipients should right-click > Open the first time
-(or run `xattr -dr com.apple.quarantine /Applications/ReadMD.app`). Notarizing needs an Apple Developer ID.
+Bug reports and ideas are welcome in [Issues](https://github.com/thearchitgulati/ReadMD/issues). For a pull request, run `swift test` first and describe what you changed and how you checked it.
 
 ## License
 

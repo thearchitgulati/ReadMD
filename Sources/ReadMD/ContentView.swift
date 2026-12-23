@@ -80,6 +80,13 @@ struct ContentView: View {
         .toolbar { ReaderToolbar(state: state, documentText: document.text) }
         .searchable(text: $state.query, isPresented: $state.searchOpen, placement: .toolbar, prompt: "Search")
         .onSubmit(of: .search) { advance(model, matches) }
+        // The system does not bind ⌘F to a toolbar search field by itself.
+        .background {
+            Button("Find") { focusSearchField() }
+                .keyboardShortcut("f", modifiers: .command)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
         .onChange(of: state.query) { _, _ in
             state.current = 0
             jump(model, self.matches)
@@ -121,6 +128,11 @@ struct ContentView: View {
     private func subtitle(words: Int, matches: Int) -> String {
         if state.query.isEmpty { return "\(words) word\(words == 1 ? "" : "s")" }
         return matches == 0 ? "No matches" : "\(min(state.current, matches - 1) + 1) of \(matches)"
+    }
+
+    private func focusSearchField() {
+        let item = NSApp.keyWindow?.toolbar?.items.lazy.compactMap { $0 as? NSSearchToolbarItem }.first
+        if let item { item.beginSearchInteraction() } else { state.searchOpen = true }
     }
 
     private func advance(_ model: DocModel, _ matches: [NSRange]) {
