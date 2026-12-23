@@ -102,7 +102,7 @@ figure{margin:0;position:relative;z-index:1}
 .win{width:min(880px,100% - 11rem);margin-inline:auto}
 .win .crop{--x:0;--y:0;--w:1800;--h:1242}
 .crop{position:relative;overflow:hidden;aspect-ratio:var(--w)/var(--h)}
-.crop img{position:absolute;display:block;max-width:none;height:auto;width:calc(180000% / var(--w));left:calc(var(--x) * -100% / var(--w));top:calc(var(--y) * -100% / var(--h))}
+.crop img{position:absolute;display:block;max-width:none;height:auto;width:calc(var(--iw,1800) * 100% / var(--w));left:calc(var(--x) * -100% / var(--w));top:calc(var(--y) * -100% / var(--h))}
 .full{display:block;width:100%;height:auto}
 figcaption{font-size:.85rem;margin-top:.6rem;text-align:center;color:var(--ink)}
 figcaption span{display:inline-block;background:var(--caption);border-radius:999px;padding:.25rem .8rem}
@@ -123,6 +123,7 @@ section{scroll-margin-top:1rem}
 .card>p{font-size:1rem}
 .demo{margin-top:auto;padding-top:1.4rem}
 .demo .crop{--w:590;--h:420;border:1px solid var(--hair);border-bottom:0;border-radius:12px 12px 0 0;background:var(--shot-bg)}
+.demo .crop.reading{--x:412;--y:127}
 .demo .crop.find{--x:1069;--y:56;--w:660;--h:470}
 .card.wide{grid-column:1/-1;padding-bottom:.5rem;text-align:center}
 .card.wide>p{max-width:36rem;margin-inline:auto}
@@ -207,13 +208,33 @@ footer .legal{max-width:44rem;font-size:.85rem}
 @media (max-width:560px){
   .wrap{width:calc(100% - 1.5rem)}
   .band>.wrap{width:calc(100% - 1.25rem)}
-  .win .crop{--x:412;--y:127;--w:520;--h:580}
-  .demo .crop{--w:540;--h:420}
-  .demo .pair .crop{--w:500;--h:300}
-  .demo .crop.find{--x:1100;--w:540;--h:420}
   .card{padding-inline:1rem}
   .keys{grid-template-columns:minmax(0,1fr)}
   .cta .btn{width:100%}
+}
+/* phones: whole narrow-window captures, and calmer stacked layouts */
+@media (max-width:700px){
+  .stage{padding-top:1.5rem}
+  .win{width:100%;max-width:26rem}
+  .win .crop{--iw:1120;--x:0;--y:0;--w:1120;--h:1520;border-radius:12px}
+  .demo .crop{--iw:1120;--x:0;--y:0;--w:1120;--h:860}
+  .demo .crop.reading{--x:0;--y:0}
+  .demo .crop.find{--iw:1120;--x:0;--y:0;--w:1120;--h:660}
+  .card.wide{padding-bottom:1rem}
+  .demo .pair .crop{--iw:1800;--w:500;--h:320;border-bottom:1px solid var(--hair);border-radius:12px}
+  .demo .crop{width:100%;max-width:26rem;margin-inline:auto}
+  header .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;border:0}
+  header .links a{background:var(--chip);color:var(--chip-fg);border-radius:999px;font-weight:600;font-size:.9rem}
+  .extras{display:grid;gap:0;max-width:26rem;margin-inline:auto;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:.35rem 1.1rem}
+  .extras li{display:flex;align-items:baseline;gap:.7rem;background:none;border:0;border-radius:0;padding:.75rem 0;line-height:1.45}
+  .extras li+li{border-top:1px solid var(--hair)}
+  .extras li::before{content:"\2713";color:var(--link);font-weight:700}
+  .open{flex-direction:column;text-align:center}
+  .open .btn{width:100%}
+  .banner{text-align:center}
+  .banner p{margin-inline:auto}
+  .banner .cta{justify-content:center}
+  .banner .cta .btn{width:100%}
 }
 @media (max-width:400px){
   header.bar{column-gap:.5rem}
@@ -271,7 +292,7 @@ footer .legal{max-width:44rem;font-size:.85rem}
       <figure>
         <div class="win">
           <div class="crop">
-            <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shots/reading-dark.png"><img src="assets/shots/reading.png" width="1800" height="1242" fetchpriority="high" alt="ReadMD showing Launch notes.md in preview: an outline sidebar, a toolbar with search, and a bar reading “This document is open for reading. Do you want to edit it?” above the formatted page."></picture>
+            <picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/shots/reading-phone-dark.png" width="1120" height="1520"><source media="(max-width: 700px)" srcset="assets/shots/reading-phone.png" width="1120" height="1520"><source media="(prefers-color-scheme: dark)" srcset="assets/shots/reading-dark.png"><img src="assets/shots/reading.png" width="1800" height="1242" fetchpriority="high" alt="ReadMD showing Launch notes.md in preview: an outline sidebar, a toolbar with search, and a bar reading “This document is open for reading. Do you want to edit it?” above the formatted page."></picture>
           </div>
         </div>
         <figcaption><span>ReadMD with a demo document.</span></figcaption>
@@ -289,15 +310,15 @@ footer .legal{max-width:44rem;font-size:.85rem}
         <article class="card">
           <h3>No accidental edits</h3>
           <p>Files open read-only. Press Edit or ⌘E when you want to change something. New documents are editable from the start.</p>
-          <div class="demo"><div class="crop" style="--x:412;--y:127">
-            <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shots/reading-dark.png"><img src="assets/shots/reading.png" width="1800" height="1242" loading="lazy" alt="The bar saying this document is open for reading, above the Launch notes page."></picture>
+          <div class="demo"><div class="crop reading">
+            <picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/shots/reading-phone-dark.png" width="1120" height="1520"><source media="(max-width: 700px)" srcset="assets/shots/reading-phone.png" width="1120" height="1520"><source media="(prefers-color-scheme: dark)" srcset="assets/shots/reading-dark.png"><img src="assets/shots/reading.png" width="1800" height="1242" loading="lazy" alt="The bar saying this document is open for reading, above the Launch notes page."></picture>
           </div></div>
         </article>
         <article class="card">
           <h3>Find your place</h3>
           <p>Jump around with an outline built from your headings (⌃⌘S). Search with highlights (⌘F) and press Return for the next match.</p>
           <div class="demo"><div class="crop find">
-            <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shots/search-dark.png"><img src="assets/shots/search.png" width="1800" height="1242" loading="lazy" alt="A search for “link” with the match highlighted in the formatted page."></picture>
+            <picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/shots/search-phone-dark.png" width="1120" height="1520"><source media="(max-width: 700px)" srcset="assets/shots/search-phone.png" width="1120" height="1520"><source media="(prefers-color-scheme: dark)" srcset="assets/shots/search-dark.png"><img src="assets/shots/search.png" width="1800" height="1242" loading="lazy" alt="A search for “link” with the match highlighted in the formatted page."></picture>
           </div></div>
         </article>
         <article class="card wide">
